@@ -1,0 +1,1642 @@
+{
+  "version": "1.0.0",
+  "gate": {
+    "question": "Asked first: is any function you want this system to perform a safety, protection, trip or interlock function (machinery protection, safety instrumented function, protective relaying or an equivalent regulatory protection function)?",
+    "if_yes": "Flag each such function out of scope in scope_flags. Only the protective action is left out: it stays in the certified control, protection or safety system. Read-only monitoring of its events and states is a remaining function. It counts in all eight questions (data rate, off-site deadline, result use and the rest), with result use for that function capped at local_advisory. Acquisition from a safety or protection system is read-only, enforced at the source or by hardware, on a path separate from any supervisory write flow, with no write, bypass, reset or setting path. Then continue with the questions for all remaining functions. The gate is not a criterion and never selects a pattern."
+  },
+  "rule_semantics": [
+    "Ask the gate first, then the eight questions.",
+    "Each tier (edge, site_network, uplink, cloud) and the flavor use first match in listed order. Later rules are ignored.",
+    "Conditions in one rule are AND. Bands inside one condition are OR. An empty condition list always matches.",
+    "Every tier and the flavor end with a catch-all, so each row gets exactly one pattern per tier and one flavor.",
+    "Multiple locations: data_rate is evaluated for every location and the highest band is taken. latency is the shortest off-site deadline anywhere. result_use is answered per location. Derived volume sums all locations.",
+    "If locations fall in different endpoints, connectivity or result_use bands, run one row per location class (same endpoints, connectivity and result_use) and compose them. sites stays the total number of locations; latency stays system-wide; data_rate is the highest band within the class. edge, site_network and uplink apply to their class. The shared cloud tier takes the most demanding result in the order single-store-batch, tiered-store-batch, streaming-platform, keeps tiers if any class row needs them, and is sized for all locations. Coupling rules are checked per row, not on the composition.",
+    "Conflict rules are all evaluated. Every one that fires is listed. A conflict with a parameter condition fires only when that parameter condition holds. Conflicts never change a selected pattern.",
+    "Row status is the most severe of: design_blocked (a failed uplink_fit check from XT-01) and the statuses of all fired conflicts; otherwise ok. design_blocked is also recorded in its own field with a reason, so other conflicts stay visible.",
+    "Coupling rules are post-checks. When a listed pattern is selected, every requires_criteria condition and requires_patterns entry must hold. A failure is a defect in the rule table.",
+    "Cross-tier rules apply when their 'when' matches. 'when' names only criteria. A rule that depends on a declared parameter has an empty 'when' and its implication starts with 'Only if <parameter> = <value>'; otherwise it fills nothing. 'sets' names the record fields the rule fills.",
+    "The security answer is used only by the overlay and conflict rules, never by selection, flavor or coupling rules.",
+    "Ordinal criteria list bands from least to most demanding. Nominal criteria have no up or down.",
+    "Trace, edge: result_use = local_advisory with data_rate = high stops at EDGE-02 (local-advisory-edge), so EDGE-03 is not reached.",
+    "Trace, site_network: endpoints = small with remote_insight and latency = fast skips SN-01 to SN-03 and stops at SN-04 (resilient-ring).",
+    "Trace, uplink: connectivity = intermittent with latency = relaxed skips UP-01 to UP-03 and stops at UP-99 (single-uplink).",
+    "Trace, cloud: latency = relaxed with data_rate = high skips CLD-01 and stops at CLD-02 (tiered-store-batch)."
+  ],
+  "safety_invariants": [
+    "Safety, protection, trip and interlock functions are never a pattern output and are never written to, bypassed, reset or reconfigured. Standard families include functional safety (IEC 61508, IEC 61511), machinery safety (ISO 13849, IEC 62061) and domain equivalents.",
+    "Fieldbus, I/O and control networks are existing and outside the pattern output. Any change to them follows control-system change management.",
+    "Fail passive, every row: losing any part of the added digitalization path (edge, added network, uplink or cloud) leaves protection unchanged and monitoring paths with no effect on control. For the write path, loss means the controller reverts to the defined local fallback within the expiry time.",
+    "No safeguard credit: no edge or cloud output counts as a protection layer in the site risk assessment.",
+    "Edge and cloud outputs are advisory. Promoting one to an alarm requires the site alarm-management process (ISA-18.2 / IEC 62682).",
+    "Advisory and monitoring paths never write to control equipment, including controller, HMI and SCADA tags. Acquisition flows are read-only. On-site display uses a separate read path.",
+    "The only permitted write is a bounded non-safety supervisory request (setpoint or mode) from the on-site supervisory edge to the controller (PLC). The controller enforces limits, rate of change, mode, permissives, expiry, watchdog and fallback.",
+    "The write flow reaches only a dedicated request block with an enumerated list of non-safety setpoints and modes. Limits, permissives, watchdog and expiry settings are not writable over it. No engineering, program, download, stop or force access. The target is never a safety logic solver or protection device.",
+    "Every request is held only while renewed, timed by the controller's own timer. One-shot or latching commands (start, stop, open, close, reset, acknowledge) are excluded.",
+    "The central platform never sends setpoints or commands.",
+    "A write path is built only for the locations and PLCs that have a declared, enumerated supervisory request. One location asking for local action gives no other location a write path."
+  ],
+  "criteria": [
+    {
+      "key": "sites",
+      "name": "Locations",
+      "question": "How many locations send data? A location is a fixed site or mobile asset with its own uplink boundary. Robots sharing one site Wi-Fi are one location. Areas of one plant sharing an uplink are one location. Buildings with separate uplinks are separate locations.",
+      "role": "requirement",
+      "ordering": "ordinal",
+      "bands": [
+        {
+          "key": "one",
+          "label": "One",
+          "definition": "Exactly 1 location. Code SIT-ONE."
+        },
+        {
+          "key": "few",
+          "label": "Few",
+          "definition": "2 to 10 locations. Code SIT-FEW."
+        },
+        {
+          "key": "many",
+          "label": "Many",
+          "definition": "11 or more locations. Code SIT-MNY."
+        }
+      ]
+    },
+    {
+      "key": "endpoints",
+      "name": "Network endpoints per location",
+      "question": "At this location (largest in its class), how many devices need a wired switch port on the network this system adds or uses for digitalization and supervisory traffic, including planned growth? Count gateways, networked instruments, servers, HMIs, directly attached controllers and wireless access points. Do not count individual radio clients, or devices on existing fieldbus, I/O or control networks behind a gateway or cell boundary device (that device counts as one). If locations fall in different bands, answer one row per location class.",
+      "role": "requirement",
+      "ordering": "ordinal",
+      "bands": [
+        {
+          "key": "small",
+          "label": "Small",
+          "definition": "Up to 200 endpoints. Code EPT-SML."
+        },
+        {
+          "key": "large",
+          "label": "Large",
+          "definition": "201 to 2,000 endpoints. Code EPT-LRG."
+        },
+        {
+          "key": "very_large",
+          "label": "Very large",
+          "definition": "More than 2,000 endpoints. Code EPT-VLG."
+        }
+      ]
+    },
+    {
+      "key": "data_rate",
+      "name": "Raw data rate per location",
+      "question": "For every location (take the highest resulting band): what is the sustained on-wire rate, and what share of link capacity is it? Estimate rate = series x samples per second x 16 bytes x 8 x 2 (overhead factor, assuming batched messages), or measure it. For windowed or media transfer, capacity = the maximum volume that CAN be transferred in one window or shipment, divided by the time between windows or shipments. Do not use the volume you happen to produce. Example: a site produces 1 kbit/s and its daily window can move 1 GB, so capacity is about 93 kbit/s, the share is about 1% and the band is low.",
+      "role": "requirement",
+      "ordering": "ordinal",
+      "bands": [
+        {
+          "key": "low",
+          "label": "Low",
+          "definition": "Under 10 kbit/s (about 0.1 GB/day or less), for example up to about 35 series at 1 Hz or about 2,000 series once per minute. Also at most 50% of link capacity. Code DAT-LOW."
+        },
+        {
+          "key": "mid",
+          "label": "Medium",
+          "definition": "10 kbit/s up to but not including 1 Mbit/s, and at most 50% of link capacity. Code DAT-MID."
+        },
+        {
+          "key": "high",
+          "label": "High",
+          "definition": "1 Mbit/s or more (waveforms, audio, video), OR more than 50% of the smallest sustained capacity among the location's links, including any backup link. The highest band reached wins. Code DAT-HGH."
+        }
+      ]
+    },
+    {
+      "key": "latency",
+      "name": "Off-site deadline",
+      "question": "What is the shortest allowed time, anywhere in the system, from an event at an asset until an output reaches an OFF-SITE person or system? Answer relaxed if there is no off-site deadline. A live dashboard has no deadline unless someone must act on it within a time. On-site timing is not asked here. If there is a deadline of 15 min or more, also record it as the parameter deadline_value.",
+      "role": "requirement",
+      "ordering": "ordinal",
+      "bands": [
+        {
+          "key": "relaxed",
+          "label": "Relaxed",
+          "definition": "15 min or more, or none. Code LAT-RLX."
+        },
+        {
+          "key": "moderate",
+          "label": "Moderate",
+          "definition": "5 s up to but not including 15 min. Code LAT-MOD."
+        },
+        {
+          "key": "fast",
+          "label": "Fast",
+          "definition": "Under 5 s. Code LAT-FST."
+        }
+      ]
+    },
+    {
+      "key": "connectivity",
+      "name": "Uplink availability and direction",
+      "question": "Without any redundancy you might add, how available is this location's link to the central platform, and can data return over it? A normal outage is the 95th percentile outage duration over 12 months (estimate it for a new site). If locations fall in different bands, answer one row per location class.",
+      "role": "requirement",
+      "ordering": "nominal",
+      "bands": [
+        {
+          "key": "reliable",
+          "label": "Reliable",
+          "definition": "Two-way, available at least 99.9% of the time, normal outage under 1 h. Design maximum gap G_max = 24 h. Code CON-REL."
+        },
+        {
+          "key": "intermittent",
+          "label": "Intermittent",
+          "definition": "Two-way and normally connected, with normal outage of 1 h to 24 h, or availability below 99.9% with normal outage up to 24 h. G_max = 24 h. Code CON-INT."
+        },
+        {
+          "key": "mostly_offline",
+          "label": "Mostly offline",
+          "definition": "Normal outage over 24 h, connection only in scheduled windows, or air-gapped with transfer on removable media. G_max is stated by the operator, default 30 days. Code CON-MOF."
+        },
+        {
+          "key": "one_way",
+          "label": "One-way only",
+          "definition": "Hardware-enforced one-way link (data diode or unidirectional gateway), normally up. Takes precedence over the other bands. Availability and G_max cover the whole path to the central platform, including the onward link behind the receive side. G_max = 24 h unless a longer one is stated. If the onward link is windowed, set the parameter onward_link = windowed. Code CON-OWY."
+        }
+      ]
+    },
+    {
+      "key": "result_use",
+      "name": "How results are used",
+      "question": "What is the most demanding thing the system must do with its results at any location? Leave out only the protective action of functions flagged by the gate; their read-only monitoring counts, up to local_advisory.",
+      "role": "requirement",
+      "ordering": "ordinal",
+      "bands": [
+        {
+          "key": "remote_insight",
+          "label": "Remote insight",
+          "definition": "Nothing has to be produced on site while the uplink is down. Code USE-INS."
+        },
+        {
+          "key": "local_advisory",
+          "label": "Local advisory",
+          "definition": "At least one alert or indication for people must be produced on site, also while the uplink is down. It never writes to control equipment. Showing a value by writing an HMI or SCADA tag is not allowed. Code USE-ADV."
+        },
+        {
+          "key": "local_action",
+          "label": "Local supervisory action",
+          "definition": "The system sends bounded, non-safety setpoint or mode requests that the controller enforces with limits, expiry and fallback. Code USE-ACT."
+        }
+      ]
+    },
+    {
+      "key": "cost_ops",
+      "name": "Operating capability",
+      "question": "Who operates this system and responds when it fails, and with what budget? Choose the highest band whose conditions are ALL met.",
+      "role": "capability",
+      "ordering": "ordinal",
+      "bands": [
+        {
+          "key": "lean",
+          "label": "Lean",
+          "definition": "Anything that does not meet moderate: nobody dedicated, or under 0.25 FTE. Everything is bought as a service or packaged product. Code OPS-LEA."
+        },
+        {
+          "key": "moderate",
+          "label": "Moderate",
+          "definition": "At least 0.25 FTE or a support contract, business-hours response, and some budget for dedicated infrastructure. Code OPS-MOD."
+        },
+        {
+          "key": "mature",
+          "label": "Mature",
+          "definition": "A dedicated team of 2 FTE or more (in-house or contracted), 24/7 on-call, change management, and its own infrastructure budget. Code OPS-MAT."
+        }
+      ]
+    },
+    {
+      "key": "security",
+      "name": "Security posture",
+      "question": "Which attacker must the system resist? You choose the target. Levels are cumulative.",
+      "role": "overlay",
+      "ordering": "ordinal",
+      "bands": [
+        {
+          "key": "baseline",
+          "label": "Baseline",
+          "definition": "Casual or accidental misuse. By framework convention about IEC 62443 SL-T 1. Code SEC-BAS."
+        },
+        {
+          "key": "segmented",
+          "label": "Segmented",
+          "definition": "Also intentional attack with simple means, using zones, conduits and a site DMZ. About SL-T 2. Code SEC-SEG."
+        },
+        {
+          "key": "zero_trust",
+          "label": "Zero-trust",
+          "definition": "Also sophisticated attackers with moderate resources and control-system skills, using per-device identity and continuous verification. About SL-T 3. Code SEC-ZTR."
+        }
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "tier": "edge",
+      "patterns": [
+        {
+          "key": "thin-edge",
+          "name": "Thin edge",
+          "summary": "Acquire read-only, timestamp at source, buffer and forward without loss. No local analytics. ISO 13374 mapping: DA.",
+          "options": "Lossless compression; persistent store-and-forward."
+        },
+        {
+          "key": "reducing-edge",
+          "name": "Reducing edge",
+          "summary": "Thin edge plus deterministic, model-free reduction: features, statistics, report-by-exception, spectral bands, event-triggered raw capture. Settings are recorded as metadata. ISO 13374 mapping: DA, DM.",
+          "options": "Reduction settings per signal; raw windows around events."
+        },
+        {
+          "key": "local-advisory-edge",
+          "name": "Local advisory edge",
+          "summary": "Reducing edge plus on-site detection and advisories for people, working with the uplink down. Never writes to control equipment. ISO 13374 mapping: DA, DM, SD, AG.",
+          "options": "Deterministic limits (default) or learned model; separate read-only display path."
+        },
+        {
+          "key": "supervisory-edge",
+          "name": "Supervisory edge",
+          "summary": "Local advisory edge plus bounded non-safety supervisory requests to the controller. The controller enforces limits, expiry and fallback. Actuation is outside the ISO 13374 blocks.",
+          "options": "A read-only acquisition flow and one separate write flow limited to the request block; expiring requests; controller-side watchdog; operator override."
+        }
+      ],
+      "rules": [
+        {
+          "id": "EDGE-01",
+          "when": [
+            {
+              "criterion": "result_use",
+              "bands": [
+                "local_action"
+              ]
+            }
+          ],
+          "then": "supervisory-edge",
+          "rationale": "Automatic requests were explicitly asked for."
+        },
+        {
+          "id": "EDGE-02",
+          "when": [
+            {
+              "criterion": "result_use",
+              "bands": [
+                "local_advisory"
+              ]
+            }
+          ],
+          "then": "local-advisory-edge",
+          "rationale": "An output must be produced on site during outages."
+        },
+        {
+          "id": "EDGE-03",
+          "when": [
+            {
+              "criterion": "data_rate",
+              "bands": [
+                "high"
+              ]
+            }
+          ],
+          "then": "reducing-edge",
+          "rationale": "Raw data does not fit the link or is uneconomic to send."
+        },
+        {
+          "id": "EDGE-99",
+          "when": [],
+          "then": "thin-edge",
+          "rationale": "Results are used off site and raw data fits, so store-and-forward is enough."
+        }
+      ]
+    },
+    {
+      "tier": "site_network",
+      "patterns": [
+        {
+          "key": "star",
+          "name": "Single switch or star",
+          "summary": "One switch, or access switches around one central switch. A failure may interrupt collection until repaired; buffering covers only what stays reachable.",
+          "options": "Redundancy: none by default; RSTP only if a loop is added. Routing: static, one default gateway. Transport: VLANs per ISA-95 level; only IP protocols leave a cell."
+        },
+        {
+          "key": "resilient-ring",
+          "name": "Resilient ring",
+          "summary": "A ring or dual-homed arrangement of the added network so that one link or switch failure does not stop on-site outputs or collection needed for an off-site deadline.",
+          "options": "Ring: MRP (IEC 62439-2) or RSTP; PRP or HSR (IEC 62439-3) where an added segment needs zero recovery time. Level boundary: VRRP gateway pair with static routes. Cap each ring at the protocol's and vendor's validated node count (MRP typically 50, plain RSTP much less; confirm against the standard and product data); above that use several redundantly joined rings. State the required recovery time against the on-site deadline. Wireless or mobile: the single-failure requirement applies to infrastructure (wired backbone, access point coverage); a single-attached asset keeps its local advisory on board, or the lack of redundancy (including a single vehicle network) is recorded as an accepted deviation."
+        },
+        {
+          "key": "collapsed-core",
+          "name": "Collapsed core",
+          "summary": "Access switches or rings connected to a combined core and distribution layer. The core is a redundant pair when result_use is local or there is an off-site deadline under 15 min (latency moderate or fast); one core is acceptable only for remote insight without such a deadline. When result_use is local_advisory or local_action, or there is an off-site deadline under 15 min (latency moderate or fast), every network element on the path that output needs (access uplinks, cell boundary device, gateway) is dual-homed, ringed or paired. Endpoints not on that path are exempt.",
+          "options": "Redundancy: link aggregation or multi-chassis pair, VRRP; MRP or RSTP in added access rings. Routing: static or OSPF."
+        },
+        {
+          "key": "spine-leaf",
+          "name": "Spine-leaf",
+          "summary": "A routed site-level fabric of at least two spines and multiple leaves. Cell/area networks attach to leaves through their boundary device and are not stretched across the fabric. When result_use is local_advisory or local_action, or there is an off-site deadline under 15 min (latency moderate or fast), every network element on the path that output needs (access uplinks, cell boundary device, leaf attachment of cells and servers, gateway) is dual-homed, ringed or paired. Endpoints not on that path are exempt.",
+          "options": "Routing: eBGP as described in RFC 7938, or OSPF, with equal-cost multipath. Gateway redundancy: anycast or VRRP. Existing cell networks keep their own redundancy and are not changed. A fabric is justified mainly by heavy server-to-server traffic or many leaves; where traffic is mainly cell-to-server, a routed three-tier design (core, distribution, access) may be used as a recorded deviation."
+        }
+      ],
+      "rules": [
+        {
+          "id": "SN-01",
+          "when": [
+            {
+              "criterion": "endpoints",
+              "bands": [
+                "very_large"
+              ]
+            }
+          ],
+          "then": "spine-leaf",
+          "rationale": "Port and cell count exceed a two-tier core. Traffic volume is not measured by this rule."
+        },
+        {
+          "id": "SN-02",
+          "when": [
+            {
+              "criterion": "endpoints",
+              "bands": [
+                "large"
+              ]
+            }
+          ],
+          "then": "collapsed-core",
+          "rationale": "Many access switches or cells need aggregation."
+        },
+        {
+          "id": "SN-03",
+          "when": [
+            {
+              "criterion": "result_use",
+              "bands": [
+                "local_advisory",
+                "local_action"
+              ]
+            }
+          ],
+          "then": "resilient-ring",
+          "rationale": "On-site outputs need the network to survive one failure."
+        },
+        {
+          "id": "SN-04",
+          "when": [
+            {
+              "criterion": "latency",
+              "bands": [
+                "moderate",
+                "fast"
+              ]
+            }
+          ],
+          "then": "resilient-ring",
+          "rationale": "A short off-site deadline is also an availability need: one switch failure must not stop collection."
+        },
+        {
+          "id": "SN-99",
+          "when": [],
+          "then": "star",
+          "rationale": "Small location with no on-site output and no short off-site deadline."
+        }
+      ]
+    },
+    {
+      "tier": "uplink",
+      "patterns": [
+        {
+          "key": "single-uplink",
+          "name": "Single uplink, edge-initiated",
+          "summary": "One link per location, outbound connections only, store-and-forward, to the central platform without a hub. Any required boundary firewall or relay stays in the path.",
+          "options": "Transport: TLS outbound, or IPsec tunnel. Routing: static default route; an existing enterprise WAN may be reused."
+        },
+        {
+          "key": "diverse-uplink",
+          "name": "Diverse dual uplink",
+          "summary": "Two links on different media or carriers with automatic failover and priority for live data.",
+          "options": "Failover: static routes with path tracking, dynamic multihoming (BGP) or SD-WAN. Transport: TLS or IPsec on each path. Failover time must be shorter than the off-site deadline and is tested. The two links do not share one router, firewall or DMZ relay; if they do, record the single point of failure as an accepted residual risk with a named owner."
+        },
+        {
+          "key": "scheduled-sync",
+          "name": "Scheduled or opportunistic sync",
+          "summary": "Resumable, idempotent bulk transfer during connection windows, or on controlled removable media.",
+          "options": "Transport: TLS or IPsec in windows, or signed and encrypted media. Routing: static while connected."
+        },
+        {
+          "key": "one-way-transfer",
+          "name": "One-way transfer",
+          "summary": "A unidirectional gateway terminates protocols on each side and replicates data outward. Nothing returns over the network. A store-and-forward node on the receive side holds data until the central platform acknowledges it.",
+          "options": "Across the diode: sequence numbers with redundant sending or forward error correction; no routing, tunnel or acknowledgement. Behind it: receive-side buffer of at least r x G_max x 2 and acknowledged TLS or IPsec delivery under the normal uplink controls."
+        }
+      ],
+      "rules": [
+        {
+          "id": "UP-01",
+          "when": [
+            {
+              "criterion": "connectivity",
+              "bands": [
+                "one_way"
+              ]
+            }
+          ],
+          "then": "one-way-transfer",
+          "rationale": "No return path exists."
+        },
+        {
+          "id": "UP-02",
+          "when": [
+            {
+              "criterion": "connectivity",
+              "bands": [
+                "mostly_offline"
+              ]
+            }
+          ],
+          "then": "scheduled-sync",
+          "rationale": "Long gaps are normal and a second link cannot create coverage."
+        },
+        {
+          "id": "UP-03",
+          "when": [
+            {
+              "criterion": "latency",
+              "bands": [
+                "moderate",
+                "fast"
+              ]
+            },
+            {
+              "criterion": "connectivity",
+              "bands": [
+                "reliable",
+                "intermittent"
+              ]
+            }
+          ],
+          "then": "diverse-uplink",
+          "rationale": "Normal outages of a single link can exceed an off-site deadline under 15 min."
+        },
+        {
+          "id": "UP-99",
+          "when": [],
+          "then": "single-uplink",
+          "rationale": "No off-site deadline under 15 min. Store-and-forward preserves data; a longer stated deadline is checked against outages by CF-11."
+        }
+      ]
+    },
+    {
+      "tier": "cloud",
+      "patterns": [
+        {
+          "key": "single-store-batch",
+          "name": "Single store with batch",
+          "summary": "One time-series or analytical store with raw data kept 1 year by default. Rollups and analytics run on a schedule or when data arrives. With a reachable deadline, schedule period plus run time fits inside it; when CF-03 fires, processing runs on each upload.",
+          "options": "Public, private or on-premises platform; ingestion contract and signal registry."
+        },
+        {
+          "key": "tiered-store-batch",
+          "name": "Tiered store with batch",
+          "summary": "Hot raw data, warm rollups and cold raw data in an open columnar format. Batch handles rollups, tier moves, late data and training.",
+          "options": "Retention defaults in XT-10."
+        },
+        {
+          "key": "streaming-platform",
+          "name": "Streaming platform",
+          "summary": "Durable partitioned log and event-time stream processing for off-site detection and notification, with batch alongside.",
+          "options": "Storage tiers are enabled for data_rate mid or high, or many locations; otherwise one store."
+        }
+      ],
+      "rules": [
+        {
+          "id": "CLD-01",
+          "when": [
+            {
+              "criterion": "latency",
+              "bands": [
+                "moderate",
+                "fast"
+              ]
+            },
+            {
+              "criterion": "connectivity",
+              "bands": [
+                "reliable",
+                "intermittent",
+                "one_way"
+              ]
+            }
+          ],
+          "then": "streaming-platform",
+          "rationale": "An off-site deadline under 15 min needs processing on arrival and the link delivers data live."
+        },
+        {
+          "id": "CLD-02",
+          "when": [
+            {
+              "criterion": "data_rate",
+              "bands": [
+                "mid",
+                "high"
+              ]
+            }
+          ],
+          "then": "tiered-store-batch",
+          "rationale": "More than about 0.1 GB/day per location needs lifecycle tiering."
+        },
+        {
+          "id": "CLD-03",
+          "when": [
+            {
+              "criterion": "sites",
+              "bands": [
+                "many"
+              ]
+            }
+          ],
+          "then": "tiered-store-batch",
+          "rationale": "11 or more locations can exceed about 1 GB/day in total."
+        },
+        {
+          "id": "CLD-99",
+          "when": [],
+          "then": "single-store-batch",
+          "rationale": "Small total volume and no reachable short off-site deadline."
+        }
+      ]
+    }
+  ],
+  "flavor": {
+    "options": [
+      {
+        "key": "managed",
+        "summary": "Everything bought as a service or packaged, supported product, including platform, gateways, fleet management, site network support and uplink."
+      },
+      {
+        "key": "hybrid",
+        "summary": "Managed central platform. The operator runs gateways, site network and boundary, with staged updates in business hours."
+      },
+      {
+        "key": "self-managed",
+        "summary": "The operator may run any component, including a private platform, PKI and fleet tooling. Managed options remain allowed."
+      }
+    ],
+    "rules": [
+      {
+        "id": "FLV-01",
+        "when": [
+          {
+            "criterion": "cost_ops",
+            "bands": [
+              "lean"
+            ]
+          }
+        ],
+        "then": "managed",
+        "rationale": "Nobody dedicated."
+      },
+      {
+        "id": "FLV-02",
+        "when": [
+          {
+            "criterion": "cost_ops",
+            "bands": [
+              "moderate"
+            ]
+          }
+        ],
+        "then": "hybrid",
+        "rationale": "Part-time staff cannot run an always-on platform."
+      },
+      {
+        "id": "FLV-99",
+        "when": [],
+        "then": "self-managed",
+        "rationale": "A dedicated team with on-call."
+      }
+    ]
+  },
+  "conflict_rules": [
+    {
+      "id": "CF-01",
+      "status": "capability_conflict",
+      "when": [
+        {
+          "criterion": "result_use",
+          "bands": [
+            "local_action"
+          ]
+        },
+        {
+          "criterion": "cost_ops",
+          "bands": [
+            "lean",
+            "moderate"
+          ]
+        }
+      ],
+      "description": "A write path needs change management and accountable 24/7 response. Required: supervisory-edge. Most capable feasible: local-advisory-edge.",
+      "resolution_options": [
+        "Set cost_ops to mature, in-house or contracted: supervisory-edge stands.",
+        "Set result_use to local_advisory: local-advisory-edge."
+      ]
+    },
+    {
+      "id": "CF-02",
+      "status": "security_conflict",
+      "when": [
+        {
+          "criterion": "result_use",
+          "bands": [
+            "local_action"
+          ]
+        },
+        {
+          "criterion": "security",
+          "bands": [
+            "baseline"
+          ]
+        }
+      ],
+      "description": "A write path into a control zone with no zones or conduits defined.",
+      "resolution_options": [
+        "Set security to segmented: supervisory-edge behind a declared conduit.",
+        "Set result_use to local_advisory: no write path.",
+        "Keep baseline and accept the risk only with all of these added controls: a dedicated edge interface to the controller; a switch ACL or firewall that lets the controller's request interface be reached only from the one declared edge address over that conduit; no inbound connections to the edge from the uplink side; a local disable switch for the write path; and a named owner who signs the accepted risk. The status stays."
+      ]
+    },
+    {
+      "id": "CF-03",
+      "status": "requirement_conflict",
+      "when": [
+        {
+          "criterion": "latency",
+          "bands": [
+            "moderate",
+            "fast"
+          ]
+        },
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "mostly_offline"
+          ]
+        }
+      ],
+      "description": "The off-site deadline cannot be met over a link that is normally down for long periods. The design shows scheduled-sync with a batch cloud pattern.",
+      "resolution_options": [
+        "Set latency to relaxed.",
+        "If the time-critical user can be on site, set result_use to at least local_advisory and latency to relaxed: local-advisory-edge or higher.",
+        "Improve the link and re-answer connectivity."
+      ]
+    },
+    {
+      "id": "CF-04",
+      "status": "residual_risk",
+      "when": [
+        {
+          "criterion": "latency",
+          "bands": [
+            "moderate",
+            "fast"
+          ]
+        },
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "intermittent"
+          ]
+        }
+      ],
+      "description": "Two links reduce but do not remove the chance that the off-site deadline is missed.",
+      "resolution_options": [
+        "Accept and report deadline misses.",
+        "Set latency to relaxed: single-uplink.",
+        "Move the time-critical output on site (at least local_advisory) and set latency to relaxed.",
+        "Improve the link to meet the reliable band."
+      ]
+    },
+    {
+      "id": "CF-05",
+      "status": "residual_risk",
+      "when": [
+        {
+          "criterion": "latency",
+          "bands": [
+            "moderate",
+            "fast"
+          ]
+        },
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "one_way"
+          ]
+        }
+      ],
+      "description": "The one-way pattern has no second path or acknowledgement across the boundary, so an outage or loss can miss the deadline.",
+      "resolution_options": [
+        "Accept and report deadline misses and sequence gaps.",
+        "Engineer a redundant one-way path and record it as a deviation.",
+        "Set latency to relaxed."
+      ]
+    },
+    {
+      "id": "CF-06",
+      "status": "capability_conflict",
+      "when": [
+        {
+          "criterion": "sites",
+          "bands": [
+            "many"
+          ]
+        },
+        {
+          "criterion": "result_use",
+          "bands": [
+            "local_advisory",
+            "local_action"
+          ]
+        },
+        {
+          "criterion": "cost_ops",
+          "bands": [
+            "lean"
+          ]
+        }
+      ],
+      "description": "11 or more locations running detection logic need fleet management with staged rollout and rollback.",
+      "resolution_options": [
+        "Buy managed fleet management and accept its run cost; record the acceptance.",
+        "Set cost_ops to moderate.",
+        "Set result_use to remote_insight: thin-edge or reducing-edge."
+      ]
+    },
+    {
+      "id": "CF-07",
+      "status": "security_conflict",
+      "when": [
+        {
+          "criterion": "security",
+          "bands": [
+            "zero_trust"
+          ]
+        },
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "mostly_offline",
+            "one_way"
+          ]
+        },
+        {
+          "criterion": "cost_ops",
+          "bands": [
+            "lean"
+          ]
+        }
+      ],
+      "description": "Zero-trust without live central services needs local certificate, policy and time services that nobody is staffed to run.",
+      "resolution_options": [
+        "Set cost_ops to moderate.",
+        "Set security to segmented.",
+        "Improve connectivity to reliable or intermittent."
+      ]
+    },
+    {
+      "id": "CF-08",
+      "status": "capability_conflict",
+      "when": [
+        {
+          "criterion": "endpoints",
+          "bands": [
+            "very_large"
+          ]
+        },
+        {
+          "criterion": "cost_ops",
+          "bands": [
+            "lean",
+            "moderate"
+          ]
+        }
+      ],
+      "description": "A spine-leaf fabric needs a dedicated network team.",
+      "resolution_options": [
+        "Set cost_ops to mature, in-house or contracted.",
+        "Reduce the devices on the network this system uses, for example keep field devices behind cell gateways that count as one endpoint each, and re-answer endpoints."
+      ]
+    },
+    {
+      "id": "CF-09",
+      "status": "capability_conflict",
+      "when": [
+        {
+          "criterion": "endpoints",
+          "bands": [
+            "large"
+          ]
+        },
+        {
+          "criterion": "cost_ops",
+          "bands": [
+            "lean"
+          ]
+        }
+      ],
+      "description": "A collapsed core needs at least part-time network operation.",
+      "resolution_options": [
+        "Set cost_ops to moderate, for example through a support contract.",
+        "Reduce the endpoints in scope to the small band if the design really can be separated."
+      ]
+    },
+    {
+      "id": "CF-10",
+      "status": "requirement_conflict",
+      "when": [
+        {
+          "criterion": "latency",
+          "bands": [
+            "moderate",
+            "fast"
+          ]
+        },
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "one_way"
+          ]
+        }
+      ],
+      "description": "Only if onward_link = windowed: the link behind the diode is up only in windows, so the off-site deadline cannot be met. The receive-side node holds data between windows.",
+      "resolution_options": [
+        "Set latency to relaxed.",
+        "Move the time-critical output on site (at least local_advisory) and set latency to relaxed.",
+        "Make the onward link normally up and set onward_link = up."
+      ],
+      "parameter": "onward_link_windowed"
+    },
+    {
+      "id": "CF-11",
+      "status": "residual_risk",
+      "when": [
+        {
+          "criterion": "latency",
+          "bands": [
+            "relaxed"
+          ]
+        },
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "reliable",
+            "intermittent",
+            "mostly_offline",
+            "one_way"
+          ]
+        }
+      ],
+      "description": "Only if deadline_value is stated and is shorter than the outage bound: reliable 1 h, intermittent 24 h, mostly_offline G_max, one_way the stated whole-path normal outage (default 1 h). When onward_link = windowed, the bound is the longest gap between onward windows as stated by the operator, or G_max if not stated. Buffered data can arrive after the deadline.",
+      "resolution_options": [
+        "Accept and report deadline misses.",
+        "Improve the link and re-answer connectivity.",
+        "Lengthen the deadline.",
+        "Move the time-critical output on site (at least local_advisory) and remove the off-site deadline."
+      ],
+      "parameter": "deadline_shorter_than_outage"
+    }
+  ],
+  "status_severity_order": [
+    "design_blocked",
+    "requirement_conflict",
+    "security_conflict",
+    "capability_conflict",
+    "residual_risk",
+    "ok"
+  ],
+  "coupling_rules": [
+    {
+      "id": "CP-01",
+      "if_selected": [
+        {
+          "tier": "edge",
+          "patterns": [
+            "supervisory-edge"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "result_use",
+          "bands": [
+            "local_action"
+          ]
+        }
+      ],
+      "requires_patterns": [],
+      "rationale": "Write capability only on explicit request."
+    },
+    {
+      "id": "CP-02",
+      "if_selected": [
+        {
+          "tier": "edge",
+          "patterns": [
+            "local-advisory-edge"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "result_use",
+          "bands": [
+            "local_advisory"
+          ]
+        }
+      ],
+      "requires_patterns": [],
+      "rationale": "Local detection only for on-site outputs."
+    },
+    {
+      "id": "CP-03",
+      "if_selected": [
+        {
+          "tier": "edge",
+          "patterns": [
+            "thin-edge"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "result_use",
+          "bands": [
+            "remote_insight"
+          ]
+        },
+        {
+          "criterion": "data_rate",
+          "bands": [
+            "low",
+            "mid"
+          ]
+        }
+      ],
+      "requires_patterns": [],
+      "rationale": "Forward-only needs raw data that fits."
+    },
+    {
+      "id": "CP-04",
+      "if_selected": [
+        {
+          "tier": "edge",
+          "patterns": [
+            "reducing-edge"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "result_use",
+          "bands": [
+            "remote_insight"
+          ]
+        },
+        {
+          "criterion": "data_rate",
+          "bands": [
+            "high"
+          ]
+        }
+      ],
+      "requires_patterns": [],
+      "rationale": "Reduction alone is driven by data rate."
+    },
+    {
+      "id": "CP-05",
+      "if_selected": [
+        {
+          "tier": "site_network",
+          "patterns": [
+            "spine-leaf"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "endpoints",
+          "bands": [
+            "very_large"
+          ]
+        }
+      ],
+      "requires_patterns": [],
+      "rationale": "Fabric only at very large scale."
+    },
+    {
+      "id": "CP-06",
+      "if_selected": [
+        {
+          "tier": "site_network",
+          "patterns": [
+            "collapsed-core"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "endpoints",
+          "bands": [
+            "large"
+          ]
+        }
+      ],
+      "requires_patterns": [],
+      "rationale": "Aggregation layer for large locations."
+    },
+    {
+      "id": "CP-07",
+      "if_selected": [
+        {
+          "tier": "site_network",
+          "patterns": [
+            "resilient-ring"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "endpoints",
+          "bands": [
+            "small"
+          ]
+        }
+      ],
+      "requires_patterns": [],
+      "rationale": "Ring is the small-location availability pattern. The condition 'local result_use OR off-site deadline under 15 min' cannot be written with AND-only rules, so a unit test checks it."
+    },
+    {
+      "id": "CP-08",
+      "if_selected": [
+        {
+          "tier": "site_network",
+          "patterns": [
+            "star"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "endpoints",
+          "bands": [
+            "small"
+          ]
+        },
+        {
+          "criterion": "result_use",
+          "bands": [
+            "remote_insight"
+          ]
+        },
+        {
+          "criterion": "latency",
+          "bands": [
+            "relaxed"
+          ]
+        }
+      ],
+      "requires_patterns": [],
+      "rationale": "No redundancy only where no on-site output or short off-site deadline depends on it."
+    },
+    {
+      "id": "CP-09",
+      "if_selected": [
+        {
+          "tier": "uplink",
+          "patterns": [
+            "one-way-transfer"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "one_way"
+          ]
+        }
+      ],
+      "requires_patterns": [],
+      "rationale": "Only for a declared one-way boundary."
+    },
+    {
+      "id": "CP-10",
+      "if_selected": [
+        {
+          "tier": "uplink",
+          "patterns": [
+            "scheduled-sync"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "mostly_offline"
+          ]
+        }
+      ],
+      "requires_patterns": [
+        {
+          "tier": "cloud",
+          "patterns": [
+            "single-store-batch",
+            "tiered-store-batch"
+          ]
+        }
+      ],
+      "rationale": "A batch path feeds a batch platform."
+    },
+    {
+      "id": "CP-11",
+      "if_selected": [
+        {
+          "tier": "uplink",
+          "patterns": [
+            "diverse-uplink"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "latency",
+          "bands": [
+            "moderate",
+            "fast"
+          ]
+        },
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "reliable",
+            "intermittent"
+          ]
+        }
+      ],
+      "requires_patterns": [
+        {
+          "tier": "cloud",
+          "patterns": [
+            "streaming-platform"
+          ]
+        },
+        {
+          "tier": "site_network",
+          "patterns": [
+            "resilient-ring",
+            "collapsed-core",
+            "spine-leaf"
+          ]
+        }
+      ],
+      "rationale": "Redundancy serves a short off-site deadline and is not placed behind a non-redundant star."
+    },
+    {
+      "id": "CP-12",
+      "if_selected": [
+        {
+          "tier": "uplink",
+          "patterns": [
+            "single-uplink"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "latency",
+          "bands": [
+            "relaxed"
+          ]
+        },
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "reliable",
+            "intermittent"
+          ]
+        }
+      ],
+      "requires_patterns": [
+        {
+          "tier": "cloud",
+          "patterns": [
+            "single-store-batch",
+            "tiered-store-batch"
+          ]
+        }
+      ],
+      "rationale": "One link only without a short off-site deadline."
+    },
+    {
+      "id": "CP-13",
+      "if_selected": [
+        {
+          "tier": "cloud",
+          "patterns": [
+            "streaming-platform"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "latency",
+          "bands": [
+            "moderate",
+            "fast"
+          ]
+        },
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "reliable",
+            "intermittent",
+            "one_way"
+          ]
+        }
+      ],
+      "requires_patterns": [
+        {
+          "tier": "uplink",
+          "patterns": [
+            "diverse-uplink",
+            "one-way-transfer"
+          ]
+        }
+      ],
+      "rationale": "Streaming needs a deadline and a live path."
+    },
+    {
+      "id": "CP-14",
+      "if_selected": [
+        {
+          "tier": "cloud",
+          "patterns": [
+            "single-store-batch"
+          ]
+        }
+      ],
+      "requires_criteria": [
+        {
+          "criterion": "data_rate",
+          "bands": [
+            "low"
+          ]
+        },
+        {
+          "criterion": "sites",
+          "bands": [
+            "one",
+            "few"
+          ]
+        }
+      ],
+      "requires_patterns": [],
+      "rationale": "One untiered store only for small volume."
+    }
+  ],
+  "cross_tier_rules": [
+    {
+      "id": "XT-01",
+      "when": [],
+      "sets": "derived.rates, derived.uplink_fit, design_blocked",
+      "implication": "Rates are in bit/s. r = operator-supplied post-reduction rate per location; if none, the raw sizing value, with no assumed reduction factor. For low and mid it is an upper bound. For high it is an assumed sizing value, not an upper bound, so measure or supply r. Raw sizing value: operator number, else low 10 kbit/s, mid 1 Mbit/s, high 10 Mbit/s. C = smallest sustained capacity among the location's links, backup included (windowed or media: maximum transferable volume per window divided by time between windows). uplink_fit = pass if r <= 0.5 x C, fail otherwise, not_evaluated if C is not given. fail sets design_blocked with its reason; it never silently changes a pattern. After choosing any added link (for example a backup for diverse-uplink), re-check data_rate against its capacity and re-run the row, or increase the capacity."
+    },
+    {
+      "id": "XT-02",
+      "when": [],
+      "sets": "derived.buffer_size, derived.drain_time, derived.peak_ingest, derived.volume",
+      "implication": "Buffer bytes >= r x G_max x 2 / 8 (G_max in seconds), on every row. Two-way continuous links: drain_time = r x O / (C - r), with outage O defaulting to G_max; it should be shorter than the typical time between outages. If C is missing: not_evaluated. If C <= r: never drains. Windowed or media links: do not use that formula; backlog bits = r x time between windows, transfer time = backlog / in-window rate, which must not exceed the window length (for media, backlog must fit one shipment). peak_ingest (bit/s) = sum over all locations of C, using 2 x r where C is missing (all draining together). volume (bytes/day) = sum over all locations of r x 86,400 / 8. Sizing location count when not given: one 1, few 10, many 100."
+    },
+    {
+      "id": "XT-03",
+      "when": [],
+      "sets": "cross_tier.ingestion_contract",
+      "implication": "UTC source time and separate ingestion time; idempotent writes keyed by asset, signal, event time, with edge sequence number; late data accepted for at least G_max and rollups recomputed; live data first, backlog rate-capped; replayed data flagged historical and not raised as live notifications; implausible timestamps quarantined; gaps stay gaps."
+    },
+    {
+      "id": "XT-04",
+      "when": [],
+      "sets": "cross_tier.time_and_quality",
+      "implication": "Timestamp at source from a site-local time source. Carry time quality and value quality end to end. Field devices do not take time directly from the internet."
+    },
+    {
+      "id": "XT-05",
+      "when": [
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "mostly_offline",
+            "one_way"
+          ]
+        }
+      ],
+      "sets": "cross_tier.local_time",
+      "implication": "Use a local time reference with battery-backed clock and send synchronization status with the data."
+    },
+    {
+      "id": "XT-06",
+      "when": [],
+      "sets": "cross_tier.acquisition",
+      "implication": "The acquisition flow is read-only, enforced at the source or conduit. It is logically separate from any supervisory write flow (XT-13). State a polling-load cap per controller; rate-limit telemetry and mark it below control traffic. Remote access does not share the telemetry conduit."
+    },
+    {
+      "id": "XT-07",
+      "when": [],
+      "sets": "cross_tier.site_levels",
+      "implication": "Fieldbus, I/O and real-time control networks are existing, stay in their cell/area (ISA-95 levels 0 to 2) and are outside the pattern output. site_network covers only what carries digitalization and supervisory traffic. Any change to a cell network follows control-system change management, and the network fail-passive statement applies to the added network. Collectors attach at the cell boundary, or on a non-ring port, or through the redundancy protocol's attachment device. Only IP protocols cross to site level (level 3). Control L2 is never stretched across locations."
+    },
+    {
+      "id": "XT-08",
+      "when": [],
+      "sets": "cross_tier.failure_behaviour",
+      "implication": "Buffer survives power loss; data lost through edge failure is detected and reported. A central platform outage is treated like an uplink outage. On one-way rows it is absorbed by the receive-side node, because the edge cannot see it."
+    },
+    {
+      "id": "XT-09",
+      "when": [],
+      "sets": "cross_tier.observability, cross_tier.signal_registry",
+      "implication": "Monitor heartbeat, gaps, buffer fill and end-to-end latency against the deadline. Keep a versioned signal registry (asset, signal ID, unit, type, rate, time source, tenant, validity). Data records the registry version, and mismatches after offline periods are reconciled; unknown signals are quarantined."
+    },
+    {
+      "id": "XT-10",
+      "when": [],
+      "sets": "cloud.retention",
+      "implication": "Any one-store design (single-store-batch, or streaming-platform without tiers): raw 1 year. Any tiered design (tiered-store-batch, or streaming-platform with tiers): hot raw 30 days; warm rollups (count, min, max, sum, first, last) 2 years; cold raw at acquired resolution at least as long as the training window, minimum 1 year; event windows kept raw."
+    },
+    {
+      "id": "XT-11",
+      "when": [
+        {
+          "criterion": "result_use",
+          "bands": [
+            "local_advisory",
+            "local_action"
+          ]
+        }
+      ],
+      "sets": "edge.sizing",
+      "implication": "Record each on-site deadline and size edge compute, storage and local network to meet it with the uplink down. Show edge health to the on-site user so a dead advisory node is noticed. State whether a redundant edge node is needed."
+    },
+    {
+      "id": "XT-12",
+      "when": [
+        {
+          "criterion": "result_use",
+          "bands": [
+            "local_advisory",
+            "local_action"
+          ]
+        }
+      ],
+      "sets": "cross_tier.artifacts",
+      "implication": "Central to edge traffic is only versioned, signed rules, models and configuration, validated and approved locally with rollback. Each edge advisory records artifact version and inputs. Delivery is site-initiated pull, or signed media for one-way and air-gapped locations."
+    },
+    {
+      "id": "XT-13",
+      "when": [
+        {
+          "criterion": "result_use",
+          "bands": [
+            "local_action"
+          ]
+        }
+      ],
+      "sets": "cross_tier.write_path",
+      "implication": "Only for locations and PLCs with a declared supervisory request. Two logical flows: read-only acquisition (XT-06) and one separate write flow over a declared conduit with its own credential. The write flow reaches only a dedicated request block with an enumerated list of non-safety setpoints and modes; limits, permissives, watchdog and expiry settings are not writable over it; no engineering, program or force access; never a safety logic solver or protection device. Enforce by controller access control or a protocol-aware filter, authenticated where supported, and log rejected requests. The controller enforces limits, rate, mode and permissives. Every setpoint or mode request is held only while renewed; on expiry or watchdog loss, timed by the controller's own timer, the PLC reverts to a defined local setpoint and mode. One-shot or latching commands (start, stop, open, close, reset, acknowledge) are excluded. The edge sends no request based on stale, replayed or bad-quality inputs. The operator can override. The loop works with the uplink down. Each write path is under change management and has a negative test."
+    },
+    {
+      "id": "XT-14",
+      "when": [],
+      "sets": "cross_tier.model_lifecycle",
+      "implication": "Only if learned_detection = yes: add raw retention covering the training window, a model registry, staged rollout, shared feature definitions and confirmed events (such as faults, failures or trips) to score results."
+    },
+    {
+      "id": "XT-15",
+      "when": [],
+      "sets": "cross_tier.precision_time",
+      "implication": "Only if phase_correlation = yes: add PTP with hardware timestamping across the devices to be correlated."
+    },
+    {
+      "id": "XT-16",
+      "when": [],
+      "sets": "edge.fleet_lifecycle",
+      "implication": "Updates are signed, atomic and recoverable. One location: scripted. Few: central configuration, staged. Many: fleet management with canary and automatic rollback."
+    },
+    {
+      "id": "XT-17",
+      "when": [
+        {
+          "criterion": "connectivity",
+          "bands": [
+            "one_way"
+          ]
+        }
+      ],
+      "sets": "cross_tier.one_way",
+      "implication": "No acknowledgement, pull, tunnel or online certificate renewal crosses the boundary. The edge keeps a ring buffer covering G_max and deletes by age. A receive-side store-and-forward node holds at least r x G_max x 2 / 8 bytes (cover the longest onward window gap if longer) and deletes only after the platform acknowledges, over TLS or IPsec under the normal uplink controls. Report sequence gaps. Use local certificate and time services and signed media inbound under change management."
+    },
+    {
+      "id": "XT-18",
+      "when": [],
+      "sets": "cross_tier.tenancy",
+      "implication": "Only if tenancy = multi: tenant ID on every record; tenant-scoped access to all tiers, backups and training sets; no network paths between tenants."
+    },
+    {
+      "id": "XT-19",
+      "when": [],
+      "sets": "cross_tier.residency",
+      "implication": "Only if residency = restricted: data and backups stay in allowed locations."
+    },
+    {
+      "id": "XT-20",
+      "when": [],
+      "sets": "cross_tier.resilience",
+      "implication": "Only if regional_resilience = yes: add a second failure domain inside the allowed jurisdiction; record an unmet requirement if none exists."
+    },
+    {
+      "id": "XT-21",
+      "when": [],
+      "sets": "run_cost_drivers",
+      "implication": "Report quantities without currency: messages per day, hot and cold GB-month, query compute hours, always-on processing units, egress GB. The operator multiplies each by their own price and adds site equipment and labour."
+    },
+    {
+      "id": "XT-22",
+      "when": [],
+      "sets": "edge.isa95_placement",
+      "implication": "Acquisition sits at the cell boundary. Thin, reducing and advisory processing sits at level 3, or in the cell/area where an on-site deadline needs it. The supervisory function sits in the same cell/area zone as its PLC, one per cell, and never writes across cells. A node in a control zone never terminates an off-site session itself: a separate boundary device or relay does, at every security posture (on one-way rows, the unidirectional gateway)."
+    }
+  ],
+  "security_overlay": [
+    {
+      "key": "baseline",
+      "basis": "Selected IEC 62443-3-3 foundational requirements; provider-neutral platform controls (for example ISO/IEC 27001 and 27017).",
+      "edge": "No default or shared passwords; unused services off; signed updates; acquisition flows are read-only; any write flow is limited as in XT-13.",
+      "site_network": "Control devices not reachable from external networks; managed switch access secured; routing sessions authenticated where the protocol supports it.",
+      "uplink": "Every link, cellular included, ends at or behind a perimeter firewall; outbound only; TLS 1.2 or later or IPsec.",
+      "cloud": "Encryption in transit and at rest; unique credential per gateway limited to its own data; multi-factor login for people; audit log.",
+      "one_way_and_offline_exceptions": "One-way: the diode is the boundary and there is no TLS session across it; protect content with signed batches, encrypted if confidentiality is needed. The onward link from the receive-side node follows the normal uplink and cloud controls. Media: signed, encrypted and scanned."
+    },
+    {
+      "key": "segmented",
+      "basis": "Cumulative on baseline. IEC 62443-3-2 zones and conduits; NIST SP 800-82 guidance for a DMZ.",
+      "edge": "Certificate identity per gateway; verified boot; encrypted buffer; software inventory; no IP forwarding between field and uplink interfaces.",
+      "site_network": "Zones per cell/area and site level; deny by default between them; every crossing is a declared conduit.",
+      "uplink": "Links end in a site DMZ. A DMZ relay opens outbound connections; nothing in the DMZ opens connections into control zones; central-to-site content is pulled by the site.",
+      "cloud": "Least-privilege roles; workload identity per location; managed keys under customer control; data access audit; separated ingest and serving.",
+      "one_way_and_offline_exceptions": "One-way: the diode replaces the outbound relay across the boundary and nothing is pulled; artifacts arrive on signed media; certificate lifetime and revocation updates are set by the signed-media update interval. Scheduled links: long-lived certificates and cached revocation lists sized to G_max. Air-gapped media: signed batches with device identity replace online sessions, a controlled transfer station with scanning replaces the DMZ relay, and certificate lifetime and revocation follow the media update interval."
+    },
+    {
+      "key": "zero_trust",
+      "basis": "Cumulative on segmented. NIST SP 800-207; identity starts at the first node able to hold and verify it.",
+      "edge": "Hardware-protected keys; measured boot with anti-rollback; application allow-listing; each batch signed with device identity, time and a reboot-safe sequence number.",
+      "site_network": "Authenticated admission of devices that support it; gateways stand in for devices that cannot, including fieldbus and deterministic domains; per-flow authorization at conduits; boundaries fail closed while local control keeps running.",
+      "uplink": "Mutual TLS with per-device certificates, per-flow authorization.",
+      "cloud": "Per-location keys in hardware-backed key management; separated key and data administration; private access; short-lived credentials; signature and replay checks on ingest; separate signing keys for edge artifacts.",
+      "one_way_and_offline_exceptions": "One-way: signed batches replace mutual TLS across the boundary; local certificate authority, policy cache and time source; signed media inbound. Air-gapped media: signed batches with device identity replace mutual TLS; a controlled transfer station with scanning replaces the DMZ relay. Mostly offline: local policy cache, certificate authority or registration, time source. Certificate lifetime is at least renewal age plus the update interval (G_max, or the signed-media interval for one-way and air-gapped rows), and revocation follows that interval."
+    }
+  ],
+  "defaults_applied": [
+    {
+      "topic": "Availability need for the site network",
+      "default": "Derived from result_use and the off-site deadline: local outputs or a deadline under 15 min need single-failure tolerance. No extra question.",
+      "alternative": "A separate site availability question."
+    },
+    {
+      "topic": "Endpoint bands and counting",
+      "default": "Up to 200, 201 to 2,000, over 2,000 (framework estimates). Count wired ports including access points and gateways, not radio clients or devices behind gateways.",
+      "alternative": "Count every radio client, other thresholds, or a port and bandwidth calculation."
+    },
+    {
+      "topic": "Off-site deadline assurance",
+      "default": "Any deadline under 15 min on a two-way live link gets diverse-uplink; longer stated deadlines are checked by CF-11 through the deadline_value parameter.",
+      "alternative": "Add a fourth latency band, or a percentage-of-time target."
+    },
+    {
+      "topic": "Diode onward link",
+      "default": "Assumed normally up; a windowed one is declared with onward_link and flagged by CF-10 when the deadline is short.",
+      "alternative": "A separate connectivity band."
+    },
+    {
+      "topic": "Origin of supervisory requests",
+      "default": "Only the on-site edge; the central platform never writes.",
+      "alternative": "Central requests relayed through the edge with the same controller checks."
+    },
+    {
+      "topic": "Write authority conflicts",
+      "default": "Supervisory writes with lean or moderate capability, or baseline security, are flagged.",
+      "alternative": "Allow moderate capability with a documented on-call arrangement."
+    },
+    {
+      "topic": "Large network capability",
+      "default": "Collapsed core conflicts with lean; spine-leaf conflicts with lean and moderate.",
+      "alternative": "Treat a managed network service as sufficient and drop these conflicts."
+    },
+    {
+      "topic": "Spine-leaf selection",
+      "default": "Endpoint count alone; a routed three-tier design is a recorded deviation.",
+      "alternative": "A declared east-west traffic parameter."
+    },
+    {
+      "topic": "Edge spectrum",
+      "default": "Four cumulative rungs.",
+      "alternative": "Three rungs with reduction as a thin-edge parameter."
+    },
+    {
+      "topic": "Multi-location topology",
+      "default": "Direct to platform per location.",
+      "alternative": "Hub-and-spoke or SD-WAN by default."
+    },
+    {
+      "topic": "Multi-location answers",
+      "default": "Highest data_rate and shortest deadline; one row per differing endpoints, connectivity or result_use class.",
+      "alternative": "One answer at the strictest location."
+    },
+    {
+      "topic": "Tenancy and region",
+      "default": "Declared parameters that never select a pattern; single tenant, no restriction in generated rows.",
+      "alternative": "New criteria, or exclude multi-tenant from this version."
+    },
+    {
+      "topic": "Detection and time precision",
+      "default": "Deterministic limits and no phase correlation unless declared.",
+      "alternative": "Add criteria for learned detection and time accuracy."
+    },
+    {
+      "topic": "Scale inputs",
+      "default": "Locations and raw data rate, with default retention.",
+      "alternative": "Add a retention question."
+    },
+    {
+      "topic": "Cost/ops",
+      "default": "One capability band, highest band fully met, shaping flavor and conflicts only.",
+      "alternative": "Split into staff and budget."
+    },
+    {
+      "topic": "Security grounding",
+      "default": "Three cumulative bands mapped by convention to SL-T 1 to 3; SL-T 4 answers zero_trust with a limitation note.",
+      "alternative": "Four SL-T levels, or a separate cloud control baseline."
+    },
+    {
+      "topic": "One-way and air-gapped",
+      "default": "Handled as connectivity bands.",
+      "alternative": "A separate permitted-flow question."
+    },
+    {
+      "topic": "Capability shortfall output",
+      "default": "Show the required pattern plus the conflict.",
+      "alternative": "Report only, or downgrade and mark degraded."
+    },
+    {
+      "topic": "Intelligence stage",
+      "default": "Fixed and documented, placed centrally.",
+      "alternative": "Operator chooses a target intelligence level."
+    },
+    {
+      "topic": "Mixed-posture fleets",
+      "default": "One posture per row; mixed fleets composed from rows, shared parts taking the posture of the zones merged into them.",
+      "alternative": "One answer at the strictest location."
+    },
+    {
+      "topic": "Sizing values",
+      "default": "Band upper bound; open bands: endpoints 10,000, data rate 10 Mbit/s, locations 100; no assumed reduction factor; operator numbers override.",
+      "alternative": "Require numeric inputs."
+    },
+    {
+      "topic": "On-wire estimate",
+      "default": "16 bytes per sample and overhead factor 2 (estimates).",
+      "alternative": "Require a measured rate."
+    },
+    {
+      "topic": "Run cost",
+      "default": "Driver quantities without currency.",
+      "alternative": "Priced estimate with dated assumptions."
+    },
+    {
+      "topic": "Status order",
+      "default": "design_blocked, requirement, security, capability, residual risk, ok; scope flags are recorded separately.",
+      "alternative": "Rank security first."
+    },
+    {
+      "topic": "Routing options",
+      "default": "Listed per network pattern; the script does not select among them.",
+      "alternative": "Add rules that pick one option from capability and posture."
+    },
+    {
+      "topic": "Document production",
+      "default": "Reference documents and the dataset are generated from the rule table.",
+      "alternative": "Hand-write each design."
+    }
+  ]
+}
