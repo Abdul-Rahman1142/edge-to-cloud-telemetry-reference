@@ -1,6 +1,6 @@
 # Cloud
 
-_Generated from `rules/ruleset.json` by `generate.py`. Edit the rules, not this file._
+_Generated from `rules/ruleset.json` by `tools/generate.py`. Edit the rules, not this file._
 
 ## Cloud patterns
 
@@ -32,3 +32,8 @@ Read top to bottom. The first match wins.
 | CLD-02 | data_rate = mid or high | `tiered-store-batch` | More than about 0.1 GB/day per location needs lifecycle tiering. |
 | CLD-03 | sites = many | `tiered-store-batch` | 11 or more locations can exceed about 1 GB/day in total. |
 | CLD-99 | anything else | `single-store-batch` | Small total volume and no reachable short off-site deadline. |
+
+
+---
+
+[Home](../README.md) | [Reading plan](reading-plan.md) | Previous: [Networking](03-networking.md) | Next: [Security](05-security.md)

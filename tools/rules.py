@@ -3,7 +3,7 @@ import json
 from itertools import product
 from pathlib import Path
 
-RULESET_PATH = Path(__file__).parent / "rules" / "ruleset.json"
+RULESET_PATH = Path(__file__).resolve().parent.parent / "rules" / "ruleset.json"
 TIERS = ["edge", "site_network", "uplink", "cloud"]
 
 # Values used when the optional parameters are not given.

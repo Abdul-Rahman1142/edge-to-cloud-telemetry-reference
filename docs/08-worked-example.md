@@ -1,7 +1,7 @@
 # Worked example: turbomachinery at a large plant
 
 This is a fictional plant with made-up equipment names and round numbers. It shows one path through the
-[decision framework](../docs/decision-framework.md). It does not describe any real site, product or configuration.
+[decision framework](01-decision-framework.md). It does not describe any real site, product or configuration.
 
 ## The situation
 
@@ -38,7 +38,7 @@ reads their events and states.
 
 Flavor: `self-managed`. Status: `ok`.
 
-![Spine-leaf telemetry topology](diagrams/spine-leaf-topology.png)
+![Spine-leaf telemetry topology](../diagrams/spine-leaf-topology.png)
 
 ## Why this shape
 
@@ -91,3 +91,7 @@ leaf 1
 - Segmentation and security: ISA-95, IEC 62443, NIST SP 800-82.
 - Data and protocols: OPC UA (IEC 62541), MQTT and Sparkplug B, ISO 13374.
 - Machinery context: API 670 (machinery protection), ISO 20816 (vibration), ISO 13373 (condition monitoring).
+
+---
+
+[Home](../README.md) | [Reading plan](reading-plan.md) | Previous: [ISA-95 levels](07-isa-95-levels.md)

@@ -1,13 +1,15 @@
 # All combinations
 
-_Generated from `rules/ruleset.json` by `generate.py`. Edit the rules, not this file._
+_Generated from `rules/ruleset.json` by `tools/generate.py`. Edit the rules, not this file._
+
+[Home](../README.md) | [Reading plan](reading-plan.md) | Previous: [Security](05-security.md) | Next: [ISA-95 levels](07-isa-95-levels.md)
 
 8,748 sets of answers lead to 90 distinct designs out of 192 possible pattern combinations. Designs are ordered from simplest to most demanding, so the document can be read as a course. Every single row is in `data/combinations.csv`.
 
 ## How to study this
 
-1. Read the [decision framework](decision-framework.md).
-2. Read the pattern pages: [edge](patterns/edge.md), [networking](patterns/networking.md), [cloud](patterns/cloud.md), then [security](security.md).
+1. Read the [decision framework](01-decision-framework.md).
+2. Read the pattern pages: [edge](02-edge.md), [networking](03-networking.md), [cloud](04-cloud.md), then [security](05-security.md).
 3. Work through the designs below in order. Each says what changed from the one before.
 4. Test yourself: pick answers, predict the design, then check the dataset.
 
@@ -108,6 +110,8 @@ _Generated from `rules/ruleset.json` by `generate.py`. Edit the rules, not this 
 
 ## D01
 
+[Back to index](#index)
+
 Thin edge + Single switch or star + Single uplink, edge-initiated + Single store with batch
 
 | Tier | Pattern | In short |
@@ -141,6 +145,8 @@ Thin edge + Single switch or star + Single uplink, edge-initiated + Single store
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `low`, latency = `relaxed`, connectivity = `intermittent`, result_use = `remote_insight`, cost_ops = `lean`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D02
+
+[Back to index](#index)
 
 Thin edge + Single switch or star + Single uplink, edge-initiated + Tiered store with batch
 
@@ -179,6 +185,8 @@ Thin edge + Single switch or star + Single uplink, edge-initiated + Tiered store
 
 ## D03
 
+[Back to index](#index)
+
 Thin edge + Single switch or star + Scheduled or opportunistic sync + Single store with batch
 
 **Changed from D02:** Uplink: Single uplink, edge-initiated to Scheduled or opportunistic sync; Cloud: Tiered store with batch to Single store with batch.
@@ -214,6 +222,8 @@ Thin edge + Single switch or star + Scheduled or opportunistic sync + Single sto
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `low`, latency = `relaxed`, connectivity = `mostly_offline`, result_use = `remote_insight`, cost_ops = `lean`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D04
+
+[Back to index](#index)
 
 Thin edge + Collapsed core + Single uplink, edge-initiated + Single store with batch
 
@@ -251,6 +261,8 @@ Thin edge + Collapsed core + Single uplink, edge-initiated + Single store with b
 
 ## D05
 
+[Back to index](#index)
+
 Reducing edge + Single switch or star + Single uplink, edge-initiated + Tiered store with batch
 
 **Changed from D04:** Edge: Thin edge to Reducing edge; Site network: Collapsed core to Single switch or star; Cloud: Single store with batch to Tiered store with batch.
@@ -286,6 +298,8 @@ Reducing edge + Single switch or star + Single uplink, edge-initiated + Tiered s
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `high`, latency = `relaxed`, connectivity = `intermittent`, result_use = `remote_insight`, cost_ops = `lean`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D06
+
+[Back to index](#index)
 
 Thin edge + Single switch or star + Scheduled or opportunistic sync + Tiered store with batch
 
@@ -324,6 +338,8 @@ Thin edge + Single switch or star + Scheduled or opportunistic sync + Tiered sto
 
 ## D07
 
+[Back to index](#index)
+
 Thin edge + Single switch or star + One-way transfer + Single store with batch
 
 **Changed from D06:** Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Tiered store with batch to Single store with batch.
@@ -360,6 +376,8 @@ Thin edge + Single switch or star + One-way transfer + Single store with batch
 
 ## D08
 
+[Back to index](#index)
+
 Thin edge + Resilient ring + Scheduled or opportunistic sync + Single store with batch
 
 **Changed from D07:** Site network: Single switch or star to Resilient ring; Uplink: One-way transfer to Scheduled or opportunistic sync.
@@ -395,6 +413,8 @@ Thin edge + Resilient ring + Scheduled or opportunistic sync + Single store with
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `low`, latency = `fast`, connectivity = `mostly_offline`, result_use = `remote_insight`, cost_ops = `lean`, security = `baseline`. Status: `requirement_conflict`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D09
+
+[Back to index](#index)
 
 Thin edge + Collapsed core + Single uplink, edge-initiated + Tiered store with batch
 
@@ -433,6 +453,8 @@ Thin edge + Collapsed core + Single uplink, edge-initiated + Tiered store with b
 
 ## D10
 
+[Back to index](#index)
+
 Thin edge + Spine-leaf + Single uplink, edge-initiated + Single store with batch
 
 **Changed from D09:** Site network: Collapsed core to Spine-leaf; Cloud: Tiered store with batch to Single store with batch.
@@ -469,6 +491,8 @@ Thin edge + Spine-leaf + Single uplink, edge-initiated + Single store with batch
 
 ## D11
 
+[Back to index](#index)
+
 Local advisory edge + Resilient ring + Single uplink, edge-initiated + Single store with batch
 
 **Changed from D10:** Edge: Thin edge to Local advisory edge; Site network: Spine-leaf to Resilient ring.
@@ -504,6 +528,8 @@ Local advisory edge + Resilient ring + Single uplink, edge-initiated + Single st
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `low`, latency = `relaxed`, connectivity = `intermittent`, result_use = `local_advisory`, cost_ops = `lean`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-21, XT-22.
 
 ## D12
+
+[Back to index](#index)
 
 Thin edge + Single switch or star + One-way transfer + Tiered store with batch
 
@@ -542,6 +568,8 @@ Thin edge + Single switch or star + One-way transfer + Tiered store with batch
 
 ## D13
 
+[Back to index](#index)
+
 Thin edge + Resilient ring + Diverse dual uplink + Streaming platform
 
 **Changed from D12:** Site network: Single switch or star to Resilient ring; Uplink: One-way transfer to Diverse dual uplink; Cloud: Tiered store with batch to Streaming platform.
@@ -577,6 +605,8 @@ Thin edge + Resilient ring + Diverse dual uplink + Streaming platform
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `low`, latency = `fast`, connectivity = `reliable`, result_use = `remote_insight`, cost_ops = `lean`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D14
+
+[Back to index](#index)
 
 Thin edge + Resilient ring + Scheduled or opportunistic sync + Tiered store with batch
 
@@ -615,6 +645,8 @@ Thin edge + Resilient ring + Scheduled or opportunistic sync + Tiered store with
 
 ## D15
 
+[Back to index](#index)
+
 Thin edge + Collapsed core + Scheduled or opportunistic sync + Single store with batch
 
 **Changed from D14:** Site network: Resilient ring to Collapsed core; Cloud: Tiered store with batch to Single store with batch.
@@ -650,6 +682,8 @@ Thin edge + Collapsed core + Scheduled or opportunistic sync + Single store with
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `low`, latency = `relaxed`, connectivity = `mostly_offline`, result_use = `remote_insight`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D16
+
+[Back to index](#index)
 
 Thin edge + Spine-leaf + Single uplink, edge-initiated + Tiered store with batch
 
@@ -688,6 +722,8 @@ Thin edge + Spine-leaf + Single uplink, edge-initiated + Tiered store with batch
 
 ## D17
 
+[Back to index](#index)
+
 Reducing edge + Single switch or star + Scheduled or opportunistic sync + Tiered store with batch
 
 **Changed from D16:** Edge: Thin edge to Reducing edge; Site network: Spine-leaf to Single switch or star; Uplink: Single uplink, edge-initiated to Scheduled or opportunistic sync.
@@ -724,6 +760,8 @@ Reducing edge + Single switch or star + Scheduled or opportunistic sync + Tiered
 
 ## D18
 
+[Back to index](#index)
+
 Reducing edge + Collapsed core + Single uplink, edge-initiated + Tiered store with batch
 
 **Changed from D17:** Site network: Single switch or star to Collapsed core; Uplink: Scheduled or opportunistic sync to Single uplink, edge-initiated.
@@ -759,6 +797,8 @@ Reducing edge + Collapsed core + Single uplink, edge-initiated + Tiered store wi
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `high`, latency = `relaxed`, connectivity = `intermittent`, result_use = `remote_insight`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D19
+
+[Back to index](#index)
 
 Local advisory edge + Resilient ring + Single uplink, edge-initiated + Tiered store with batch
 
@@ -797,6 +837,8 @@ Local advisory edge + Resilient ring + Single uplink, edge-initiated + Tiered st
 
 ## D20
 
+[Back to index](#index)
+
 Local advisory edge + Collapsed core + Single uplink, edge-initiated + Single store with batch
 
 **Changed from D19:** Site network: Resilient ring to Collapsed core; Cloud: Tiered store with batch to Single store with batch.
@@ -832,6 +874,8 @@ Local advisory edge + Collapsed core + Single uplink, edge-initiated + Single st
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `low`, latency = `relaxed`, connectivity = `intermittent`, result_use = `local_advisory`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-21, XT-22.
 
 ## D21
+
+[Back to index](#index)
 
 Supervisory edge + Resilient ring + Single uplink, edge-initiated + Single store with batch
 
@@ -869,6 +913,8 @@ Supervisory edge + Resilient ring + Single uplink, edge-initiated + Single store
 
 ## D22
 
+[Back to index](#index)
+
 Thin edge + Collapsed core + Diverse dual uplink + Streaming platform
 
 **Changed from D21:** Edge: Supervisory edge to Thin edge; Site network: Resilient ring to Collapsed core; Uplink: Single uplink, edge-initiated to Diverse dual uplink; Cloud: Single store with batch to Streaming platform.
@@ -904,6 +950,8 @@ Thin edge + Collapsed core + Diverse dual uplink + Streaming platform
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `low`, latency = `fast`, connectivity = `reliable`, result_use = `remote_insight`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D23
+
+[Back to index](#index)
 
 Thin edge + Collapsed core + Scheduled or opportunistic sync + Tiered store with batch
 
@@ -942,6 +990,8 @@ Thin edge + Collapsed core + Scheduled or opportunistic sync + Tiered store with
 
 ## D24
 
+[Back to index](#index)
+
 Thin edge + Collapsed core + One-way transfer + Single store with batch
 
 **Changed from D23:** Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Tiered store with batch to Single store with batch.
@@ -977,6 +1027,8 @@ Thin edge + Collapsed core + One-way transfer + Single store with batch
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `low`, latency = `relaxed`, connectivity = `one_way`, result_use = `remote_insight`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-17, XT-21, XT-22.
 
 ## D25
+
+[Back to index](#index)
 
 Thin edge + Spine-leaf + Scheduled or opportunistic sync + Single store with batch
 
@@ -1014,6 +1066,8 @@ Thin edge + Spine-leaf + Scheduled or opportunistic sync + Single store with bat
 
 ## D26
 
+[Back to index](#index)
+
 Reducing edge + Single switch or star + One-way transfer + Tiered store with batch
 
 **Changed from D25:** Edge: Thin edge to Reducing edge; Site network: Spine-leaf to Single switch or star; Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Single store with batch to Tiered store with batch.
@@ -1049,6 +1103,8 @@ Reducing edge + Single switch or star + One-way transfer + Tiered store with bat
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `high`, latency = `relaxed`, connectivity = `one_way`, result_use = `remote_insight`, cost_ops = `lean`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-17, XT-21, XT-22.
 
 ## D27
+
+[Back to index](#index)
 
 Reducing edge + Resilient ring + Diverse dual uplink + Streaming platform
 
@@ -1086,6 +1142,8 @@ Reducing edge + Resilient ring + Diverse dual uplink + Streaming platform
 
 ## D28
 
+[Back to index](#index)
+
 Reducing edge + Resilient ring + Scheduled or opportunistic sync + Tiered store with batch
 
 **Changed from D27:** Uplink: Diverse dual uplink to Scheduled or opportunistic sync; Cloud: Streaming platform to Tiered store with batch.
@@ -1121,6 +1179,8 @@ Reducing edge + Resilient ring + Scheduled or opportunistic sync + Tiered store 
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `high`, latency = `fast`, connectivity = `mostly_offline`, result_use = `remote_insight`, cost_ops = `lean`, security = `baseline`. Status: `requirement_conflict`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D29
+
+[Back to index](#index)
 
 Reducing edge + Spine-leaf + Single uplink, edge-initiated + Tiered store with batch
 
@@ -1158,6 +1218,8 @@ Reducing edge + Spine-leaf + Single uplink, edge-initiated + Tiered store with b
 
 ## D30
 
+[Back to index](#index)
+
 Local advisory edge + Resilient ring + Scheduled or opportunistic sync + Single store with batch
 
 **Changed from D29:** Edge: Reducing edge to Local advisory edge; Site network: Spine-leaf to Resilient ring; Uplink: Single uplink, edge-initiated to Scheduled or opportunistic sync; Cloud: Tiered store with batch to Single store with batch.
@@ -1193,6 +1255,8 @@ Local advisory edge + Resilient ring + Scheduled or opportunistic sync + Single 
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `low`, latency = `relaxed`, connectivity = `mostly_offline`, result_use = `local_advisory`, cost_ops = `lean`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-21, XT-22.
 
 ## D31
+
+[Back to index](#index)
 
 Local advisory edge + Collapsed core + Single uplink, edge-initiated + Tiered store with batch
 
@@ -1231,6 +1295,8 @@ Local advisory edge + Collapsed core + Single uplink, edge-initiated + Tiered st
 
 ## D32
 
+[Back to index](#index)
+
 Local advisory edge + Spine-leaf + Single uplink, edge-initiated + Single store with batch
 
 **Changed from D31:** Site network: Collapsed core to Spine-leaf; Cloud: Tiered store with batch to Single store with batch.
@@ -1266,6 +1332,8 @@ Local advisory edge + Spine-leaf + Single uplink, edge-initiated + Single store 
 **Example answers:** sites = `few`, endpoints = `very_large`, data_rate = `low`, latency = `relaxed`, connectivity = `intermittent`, result_use = `local_advisory`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-21, XT-22.
 
 ## D33
+
+[Back to index](#index)
 
 Supervisory edge + Resilient ring + Single uplink, edge-initiated + Tiered store with batch
 
@@ -1304,6 +1372,8 @@ Supervisory edge + Resilient ring + Single uplink, edge-initiated + Tiered store
 
 ## D34
 
+[Back to index](#index)
+
 Supervisory edge + Collapsed core + Single uplink, edge-initiated + Single store with batch
 
 **Changed from D33:** Site network: Resilient ring to Collapsed core; Cloud: Tiered store with batch to Single store with batch.
@@ -1340,6 +1410,8 @@ Supervisory edge + Collapsed core + Single uplink, edge-initiated + Single store
 
 ## D35
 
+[Back to index](#index)
+
 Thin edge + Resilient ring + One-way transfer + Streaming platform
 
 **Changed from D34:** Edge: Supervisory edge to Thin edge; Site network: Collapsed core to Resilient ring; Uplink: Single uplink, edge-initiated to One-way transfer; Cloud: Single store with batch to Streaming platform.
@@ -1375,6 +1447,8 @@ Thin edge + Resilient ring + One-way transfer + Streaming platform
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `low`, latency = `fast`, connectivity = `one_way`, result_use = `remote_insight`, cost_ops = `lean`, security = `baseline`. Status: `residual_risk`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-17, XT-21, XT-22.
 
 ## D36
+
+[Back to index](#index)
 
 Thin edge + Collapsed core + One-way transfer + Tiered store with batch
 
@@ -1413,6 +1487,8 @@ Thin edge + Collapsed core + One-way transfer + Tiered store with batch
 
 ## D37
 
+[Back to index](#index)
+
 Thin edge + Spine-leaf + Diverse dual uplink + Streaming platform
 
 **Changed from D36:** Site network: Collapsed core to Spine-leaf; Uplink: One-way transfer to Diverse dual uplink; Cloud: Tiered store with batch to Streaming platform.
@@ -1448,6 +1524,8 @@ Thin edge + Spine-leaf + Diverse dual uplink + Streaming platform
 **Example answers:** sites = `few`, endpoints = `very_large`, data_rate = `low`, latency = `fast`, connectivity = `reliable`, result_use = `remote_insight`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D38
+
+[Back to index](#index)
 
 Thin edge + Spine-leaf + Scheduled or opportunistic sync + Tiered store with batch
 
@@ -1486,6 +1564,8 @@ Thin edge + Spine-leaf + Scheduled or opportunistic sync + Tiered store with bat
 
 ## D39
 
+[Back to index](#index)
+
 Thin edge + Spine-leaf + One-way transfer + Single store with batch
 
 **Changed from D38:** Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Tiered store with batch to Single store with batch.
@@ -1521,6 +1601,8 @@ Thin edge + Spine-leaf + One-way transfer + Single store with batch
 **Example answers:** sites = `few`, endpoints = `very_large`, data_rate = `low`, latency = `relaxed`, connectivity = `one_way`, result_use = `remote_insight`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-17, XT-21, XT-22.
 
 ## D40
+
+[Back to index](#index)
 
 Reducing edge + Collapsed core + Diverse dual uplink + Streaming platform
 
@@ -1558,6 +1640,8 @@ Reducing edge + Collapsed core + Diverse dual uplink + Streaming platform
 
 ## D41
 
+[Back to index](#index)
+
 Reducing edge + Collapsed core + Scheduled or opportunistic sync + Tiered store with batch
 
 **Changed from D40:** Uplink: Diverse dual uplink to Scheduled or opportunistic sync; Cloud: Streaming platform to Tiered store with batch.
@@ -1594,6 +1678,8 @@ Reducing edge + Collapsed core + Scheduled or opportunistic sync + Tiered store 
 
 ## D42
 
+[Back to index](#index)
+
 Local advisory edge + Resilient ring + Diverse dual uplink + Streaming platform
 
 **Changed from D41:** Edge: Reducing edge to Local advisory edge; Site network: Collapsed core to Resilient ring; Uplink: Scheduled or opportunistic sync to Diverse dual uplink; Cloud: Tiered store with batch to Streaming platform.
@@ -1629,6 +1715,8 @@ Local advisory edge + Resilient ring + Diverse dual uplink + Streaming platform
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `high`, latency = `fast`, connectivity = `reliable`, result_use = `local_advisory`, cost_ops = `lean`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-21, XT-22.
 
 ## D43
+
+[Back to index](#index)
 
 Local advisory edge + Resilient ring + Scheduled or opportunistic sync + Tiered store with batch
 
@@ -1667,6 +1755,8 @@ Local advisory edge + Resilient ring + Scheduled or opportunistic sync + Tiered 
 
 ## D44
 
+[Back to index](#index)
+
 Local advisory edge + Resilient ring + One-way transfer + Single store with batch
 
 **Changed from D43:** Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Tiered store with batch to Single store with batch.
@@ -1703,6 +1793,8 @@ Local advisory edge + Resilient ring + One-way transfer + Single store with batc
 
 ## D45
 
+[Back to index](#index)
+
 Local advisory edge + Collapsed core + Scheduled or opportunistic sync + Single store with batch
 
 **Changed from D44:** Site network: Resilient ring to Collapsed core; Uplink: One-way transfer to Scheduled or opportunistic sync.
@@ -1738,6 +1830,8 @@ Local advisory edge + Collapsed core + Scheduled or opportunistic sync + Single 
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `low`, latency = `relaxed`, connectivity = `mostly_offline`, result_use = `local_advisory`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-21, XT-22.
 
 ## D46
+
+[Back to index](#index)
 
 Local advisory edge + Spine-leaf + Single uplink, edge-initiated + Tiered store with batch
 
@@ -1776,6 +1870,8 @@ Local advisory edge + Spine-leaf + Single uplink, edge-initiated + Tiered store 
 
 ## D47
 
+[Back to index](#index)
+
 Supervisory edge + Resilient ring + Scheduled or opportunistic sync + Single store with batch
 
 **Changed from D46:** Edge: Local advisory edge to Supervisory edge; Site network: Spine-leaf to Resilient ring; Uplink: Single uplink, edge-initiated to Scheduled or opportunistic sync; Cloud: Tiered store with batch to Single store with batch.
@@ -1811,6 +1907,8 @@ Supervisory edge + Resilient ring + Scheduled or opportunistic sync + Single sto
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `low`, latency = `relaxed`, connectivity = `mostly_offline`, result_use = `local_action`, cost_ops = `mature`, security = `segmented`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-13, XT-16, XT-21, XT-22.
 
 ## D48
+
+[Back to index](#index)
 
 Supervisory edge + Collapsed core + Single uplink, edge-initiated + Tiered store with batch
 
@@ -1849,6 +1947,8 @@ Supervisory edge + Collapsed core + Single uplink, edge-initiated + Tiered store
 
 ## D49
 
+[Back to index](#index)
+
 Supervisory edge + Spine-leaf + Single uplink, edge-initiated + Single store with batch
 
 **Changed from D48:** Site network: Collapsed core to Spine-leaf; Cloud: Tiered store with batch to Single store with batch.
@@ -1885,6 +1985,8 @@ Supervisory edge + Spine-leaf + Single uplink, edge-initiated + Single store wit
 
 ## D50
 
+[Back to index](#index)
+
 Thin edge + Collapsed core + One-way transfer + Streaming platform
 
 **Changed from D49:** Edge: Supervisory edge to Thin edge; Site network: Spine-leaf to Collapsed core; Uplink: Single uplink, edge-initiated to One-way transfer; Cloud: Single store with batch to Streaming platform.
@@ -1920,6 +2022,8 @@ Thin edge + Collapsed core + One-way transfer + Streaming platform
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `low`, latency = `fast`, connectivity = `one_way`, result_use = `remote_insight`, cost_ops = `mature`, security = `baseline`. Status: `residual_risk`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-17, XT-21, XT-22.
 
 ## D51
+
+[Back to index](#index)
 
 Thin edge + Spine-leaf + One-way transfer + Tiered store with batch
 
@@ -1958,6 +2062,8 @@ Thin edge + Spine-leaf + One-way transfer + Tiered store with batch
 
 ## D52
 
+[Back to index](#index)
+
 Reducing edge + Resilient ring + One-way transfer + Streaming platform
 
 **Changed from D51:** Edge: Thin edge to Reducing edge; Site network: Spine-leaf to Resilient ring; Cloud: Tiered store with batch to Streaming platform.
@@ -1993,6 +2099,8 @@ Reducing edge + Resilient ring + One-way transfer + Streaming platform
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `high`, latency = `fast`, connectivity = `one_way`, result_use = `remote_insight`, cost_ops = `lean`, security = `baseline`. Status: `residual_risk`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-17, XT-21, XT-22.
 
 ## D53
+
+[Back to index](#index)
 
 Reducing edge + Collapsed core + One-way transfer + Tiered store with batch
 
@@ -2030,6 +2138,8 @@ Reducing edge + Collapsed core + One-way transfer + Tiered store with batch
 
 ## D54
 
+[Back to index](#index)
+
 Reducing edge + Spine-leaf + Diverse dual uplink + Streaming platform
 
 **Changed from D53:** Site network: Collapsed core to Spine-leaf; Uplink: One-way transfer to Diverse dual uplink; Cloud: Tiered store with batch to Streaming platform.
@@ -2066,6 +2176,8 @@ Reducing edge + Spine-leaf + Diverse dual uplink + Streaming platform
 
 ## D55
 
+[Back to index](#index)
+
 Reducing edge + Spine-leaf + Scheduled or opportunistic sync + Tiered store with batch
 
 **Changed from D54:** Uplink: Diverse dual uplink to Scheduled or opportunistic sync; Cloud: Streaming platform to Tiered store with batch.
@@ -2101,6 +2213,8 @@ Reducing edge + Spine-leaf + Scheduled or opportunistic sync + Tiered store with
 **Example answers:** sites = `few`, endpoints = `very_large`, data_rate = `high`, latency = `relaxed`, connectivity = `mostly_offline`, result_use = `remote_insight`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-21, XT-22.
 
 ## D56
+
+[Back to index](#index)
 
 Local advisory edge + Resilient ring + One-way transfer + Tiered store with batch
 
@@ -2139,6 +2253,8 @@ Local advisory edge + Resilient ring + One-way transfer + Tiered store with batc
 
 ## D57
 
+[Back to index](#index)
+
 Local advisory edge + Collapsed core + Diverse dual uplink + Streaming platform
 
 **Changed from D56:** Site network: Resilient ring to Collapsed core; Uplink: One-way transfer to Diverse dual uplink; Cloud: Tiered store with batch to Streaming platform.
@@ -2174,6 +2290,8 @@ Local advisory edge + Collapsed core + Diverse dual uplink + Streaming platform
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `high`, latency = `fast`, connectivity = `reliable`, result_use = `local_advisory`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-21, XT-22.
 
 ## D58
+
+[Back to index](#index)
 
 Local advisory edge + Collapsed core + Scheduled or opportunistic sync + Tiered store with batch
 
@@ -2212,6 +2330,8 @@ Local advisory edge + Collapsed core + Scheduled or opportunistic sync + Tiered 
 
 ## D59
 
+[Back to index](#index)
+
 Local advisory edge + Collapsed core + One-way transfer + Single store with batch
 
 **Changed from D58:** Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Tiered store with batch to Single store with batch.
@@ -2247,6 +2367,8 @@ Local advisory edge + Collapsed core + One-way transfer + Single store with batc
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `low`, latency = `relaxed`, connectivity = `one_way`, result_use = `local_advisory`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-17, XT-21, XT-22.
 
 ## D60
+
+[Back to index](#index)
 
 Local advisory edge + Spine-leaf + Scheduled or opportunistic sync + Single store with batch
 
@@ -2284,6 +2406,8 @@ Local advisory edge + Spine-leaf + Scheduled or opportunistic sync + Single stor
 
 ## D61
 
+[Back to index](#index)
+
 Supervisory edge + Resilient ring + Diverse dual uplink + Streaming platform
 
 **Changed from D60:** Edge: Local advisory edge to Supervisory edge; Site network: Spine-leaf to Resilient ring; Uplink: Scheduled or opportunistic sync to Diverse dual uplink; Cloud: Single store with batch to Streaming platform.
@@ -2319,6 +2443,8 @@ Supervisory edge + Resilient ring + Diverse dual uplink + Streaming platform
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `high`, latency = `fast`, connectivity = `reliable`, result_use = `local_action`, cost_ops = `mature`, security = `segmented`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-13, XT-16, XT-21, XT-22.
 
 ## D62
+
+[Back to index](#index)
 
 Supervisory edge + Resilient ring + Scheduled or opportunistic sync + Tiered store with batch
 
@@ -2357,6 +2483,8 @@ Supervisory edge + Resilient ring + Scheduled or opportunistic sync + Tiered sto
 
 ## D63
 
+[Back to index](#index)
+
 Supervisory edge + Resilient ring + One-way transfer + Single store with batch
 
 **Changed from D62:** Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Tiered store with batch to Single store with batch.
@@ -2393,6 +2521,8 @@ Supervisory edge + Resilient ring + One-way transfer + Single store with batch
 
 ## D64
 
+[Back to index](#index)
+
 Supervisory edge + Collapsed core + Scheduled or opportunistic sync + Single store with batch
 
 **Changed from D63:** Site network: Resilient ring to Collapsed core; Uplink: One-way transfer to Scheduled or opportunistic sync.
@@ -2428,6 +2558,8 @@ Supervisory edge + Collapsed core + Scheduled or opportunistic sync + Single sto
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `low`, latency = `relaxed`, connectivity = `mostly_offline`, result_use = `local_action`, cost_ops = `mature`, security = `segmented`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-13, XT-16, XT-21, XT-22.
 
 ## D65
+
+[Back to index](#index)
 
 Supervisory edge + Spine-leaf + Single uplink, edge-initiated + Tiered store with batch
 
@@ -2466,6 +2598,8 @@ Supervisory edge + Spine-leaf + Single uplink, edge-initiated + Tiered store wit
 
 ## D66
 
+[Back to index](#index)
+
 Thin edge + Spine-leaf + One-way transfer + Streaming platform
 
 **Changed from D65:** Edge: Supervisory edge to Thin edge; Uplink: Single uplink, edge-initiated to One-way transfer; Cloud: Tiered store with batch to Streaming platform.
@@ -2501,6 +2635,8 @@ Thin edge + Spine-leaf + One-way transfer + Streaming platform
 **Example answers:** sites = `few`, endpoints = `very_large`, data_rate = `low`, latency = `fast`, connectivity = `one_way`, result_use = `remote_insight`, cost_ops = `mature`, security = `baseline`. Status: `residual_risk`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-16, XT-17, XT-21, XT-22.
 
 ## D67
+
+[Back to index](#index)
 
 Reducing edge + Collapsed core + One-way transfer + Streaming platform
 
@@ -2538,6 +2674,8 @@ Reducing edge + Collapsed core + One-way transfer + Streaming platform
 
 ## D68
 
+[Back to index](#index)
+
 Reducing edge + Spine-leaf + One-way transfer + Tiered store with batch
 
 **Changed from D67:** Site network: Collapsed core to Spine-leaf; Cloud: Streaming platform to Tiered store with batch.
@@ -2574,6 +2712,8 @@ Reducing edge + Spine-leaf + One-way transfer + Tiered store with batch
 
 ## D69
 
+[Back to index](#index)
+
 Local advisory edge + Resilient ring + One-way transfer + Streaming platform
 
 **Changed from D68:** Edge: Reducing edge to Local advisory edge; Site network: Spine-leaf to Resilient ring; Cloud: Tiered store with batch to Streaming platform.
@@ -2609,6 +2749,8 @@ Local advisory edge + Resilient ring + One-way transfer + Streaming platform
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `high`, latency = `fast`, connectivity = `one_way`, result_use = `local_advisory`, cost_ops = `lean`, security = `baseline`. Status: `residual_risk`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-17, XT-21, XT-22.
 
 ## D70
+
+[Back to index](#index)
 
 Local advisory edge + Collapsed core + One-way transfer + Tiered store with batch
 
@@ -2647,6 +2789,8 @@ Local advisory edge + Collapsed core + One-way transfer + Tiered store with batc
 
 ## D71
 
+[Back to index](#index)
+
 Local advisory edge + Spine-leaf + Diverse dual uplink + Streaming platform
 
 **Changed from D70:** Site network: Collapsed core to Spine-leaf; Uplink: One-way transfer to Diverse dual uplink; Cloud: Tiered store with batch to Streaming platform.
@@ -2682,6 +2826,8 @@ Local advisory edge + Spine-leaf + Diverse dual uplink + Streaming platform
 **Example answers:** sites = `few`, endpoints = `very_large`, data_rate = `high`, latency = `fast`, connectivity = `reliable`, result_use = `local_advisory`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-21, XT-22.
 
 ## D72
+
+[Back to index](#index)
 
 Local advisory edge + Spine-leaf + Scheduled or opportunistic sync + Tiered store with batch
 
@@ -2720,6 +2866,8 @@ Local advisory edge + Spine-leaf + Scheduled or opportunistic sync + Tiered stor
 
 ## D73
 
+[Back to index](#index)
+
 Local advisory edge + Spine-leaf + One-way transfer + Single store with batch
 
 **Changed from D72:** Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Tiered store with batch to Single store with batch.
@@ -2755,6 +2903,8 @@ Local advisory edge + Spine-leaf + One-way transfer + Single store with batch
 **Example answers:** sites = `few`, endpoints = `very_large`, data_rate = `low`, latency = `relaxed`, connectivity = `one_way`, result_use = `local_advisory`, cost_ops = `mature`, security = `baseline`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-17, XT-21, XT-22.
 
 ## D74
+
+[Back to index](#index)
 
 Supervisory edge + Resilient ring + One-way transfer + Tiered store with batch
 
@@ -2793,6 +2943,8 @@ Supervisory edge + Resilient ring + One-way transfer + Tiered store with batch
 
 ## D75
 
+[Back to index](#index)
+
 Supervisory edge + Collapsed core + Diverse dual uplink + Streaming platform
 
 **Changed from D74:** Site network: Resilient ring to Collapsed core; Uplink: One-way transfer to Diverse dual uplink; Cloud: Tiered store with batch to Streaming platform.
@@ -2828,6 +2980,8 @@ Supervisory edge + Collapsed core + Diverse dual uplink + Streaming platform
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `high`, latency = `fast`, connectivity = `reliable`, result_use = `local_action`, cost_ops = `mature`, security = `segmented`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-13, XT-16, XT-21, XT-22.
 
 ## D76
+
+[Back to index](#index)
 
 Supervisory edge + Collapsed core + Scheduled or opportunistic sync + Tiered store with batch
 
@@ -2866,6 +3020,8 @@ Supervisory edge + Collapsed core + Scheduled or opportunistic sync + Tiered sto
 
 ## D77
 
+[Back to index](#index)
+
 Supervisory edge + Collapsed core + One-way transfer + Single store with batch
 
 **Changed from D76:** Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Tiered store with batch to Single store with batch.
@@ -2901,6 +3057,8 @@ Supervisory edge + Collapsed core + One-way transfer + Single store with batch
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `low`, latency = `relaxed`, connectivity = `one_way`, result_use = `local_action`, cost_ops = `mature`, security = `segmented`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-13, XT-16, XT-17, XT-21, XT-22.
 
 ## D78
+
+[Back to index](#index)
 
 Supervisory edge + Spine-leaf + Scheduled or opportunistic sync + Single store with batch
 
@@ -2938,6 +3096,8 @@ Supervisory edge + Spine-leaf + Scheduled or opportunistic sync + Single store w
 
 ## D79
 
+[Back to index](#index)
+
 Reducing edge + Spine-leaf + One-way transfer + Streaming platform
 
 **Changed from D78:** Edge: Supervisory edge to Reducing edge; Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Single store with batch to Streaming platform.
@@ -2974,6 +3134,8 @@ Reducing edge + Spine-leaf + One-way transfer + Streaming platform
 
 ## D80
 
+[Back to index](#index)
+
 Local advisory edge + Collapsed core + One-way transfer + Streaming platform
 
 **Changed from D79:** Edge: Reducing edge to Local advisory edge; Site network: Spine-leaf to Collapsed core.
@@ -3009,6 +3171,8 @@ Local advisory edge + Collapsed core + One-way transfer + Streaming platform
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `high`, latency = `fast`, connectivity = `one_way`, result_use = `local_advisory`, cost_ops = `mature`, security = `baseline`. Status: `residual_risk`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-16, XT-17, XT-21, XT-22.
 
 ## D81
+
+[Back to index](#index)
 
 Local advisory edge + Spine-leaf + One-way transfer + Tiered store with batch
 
@@ -3047,6 +3211,8 @@ Local advisory edge + Spine-leaf + One-way transfer + Tiered store with batch
 
 ## D82
 
+[Back to index](#index)
+
 Supervisory edge + Resilient ring + One-way transfer + Streaming platform
 
 **Changed from D81:** Edge: Local advisory edge to Supervisory edge; Site network: Spine-leaf to Resilient ring; Cloud: Tiered store with batch to Streaming platform.
@@ -3082,6 +3248,8 @@ Supervisory edge + Resilient ring + One-way transfer + Streaming platform
 **Example answers:** sites = `few`, endpoints = `small`, data_rate = `high`, latency = `fast`, connectivity = `one_way`, result_use = `local_action`, cost_ops = `mature`, security = `segmented`. Status: `residual_risk`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-13, XT-16, XT-17, XT-21, XT-22.
 
 ## D83
+
+[Back to index](#index)
 
 Supervisory edge + Collapsed core + One-way transfer + Tiered store with batch
 
@@ -3120,6 +3288,8 @@ Supervisory edge + Collapsed core + One-way transfer + Tiered store with batch
 
 ## D84
 
+[Back to index](#index)
+
 Supervisory edge + Spine-leaf + Diverse dual uplink + Streaming platform
 
 **Changed from D83:** Site network: Collapsed core to Spine-leaf; Uplink: One-way transfer to Diverse dual uplink; Cloud: Tiered store with batch to Streaming platform.
@@ -3155,6 +3325,8 @@ Supervisory edge + Spine-leaf + Diverse dual uplink + Streaming platform
 **Example answers:** sites = `few`, endpoints = `very_large`, data_rate = `high`, latency = `fast`, connectivity = `reliable`, result_use = `local_action`, cost_ops = `mature`, security = `segmented`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-13, XT-16, XT-21, XT-22.
 
 ## D85
+
+[Back to index](#index)
 
 Supervisory edge + Spine-leaf + Scheduled or opportunistic sync + Tiered store with batch
 
@@ -3193,6 +3365,8 @@ Supervisory edge + Spine-leaf + Scheduled or opportunistic sync + Tiered store w
 
 ## D86
 
+[Back to index](#index)
+
 Supervisory edge + Spine-leaf + One-way transfer + Single store with batch
 
 **Changed from D85:** Uplink: Scheduled or opportunistic sync to One-way transfer; Cloud: Tiered store with batch to Single store with batch.
@@ -3228,6 +3402,8 @@ Supervisory edge + Spine-leaf + One-way transfer + Single store with batch
 **Example answers:** sites = `few`, endpoints = `very_large`, data_rate = `low`, latency = `relaxed`, connectivity = `one_way`, result_use = `local_action`, cost_ops = `mature`, security = `segmented`. Status: `ok`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-13, XT-16, XT-17, XT-21, XT-22.
 
 ## D87
+
+[Back to index](#index)
 
 Local advisory edge + Spine-leaf + One-way transfer + Streaming platform
 
@@ -3265,6 +3441,8 @@ Local advisory edge + Spine-leaf + One-way transfer + Streaming platform
 
 ## D88
 
+[Back to index](#index)
+
 Supervisory edge + Collapsed core + One-way transfer + Streaming platform
 
 **Changed from D87:** Edge: Local advisory edge to Supervisory edge; Site network: Spine-leaf to Collapsed core.
@@ -3300,6 +3478,8 @@ Supervisory edge + Collapsed core + One-way transfer + Streaming platform
 **Example answers:** sites = `few`, endpoints = `large`, data_rate = `high`, latency = `fast`, connectivity = `one_way`, result_use = `local_action`, cost_ops = `mature`, security = `segmented`. Status: `residual_risk`. Cross-tier rules: XT-01, XT-02, XT-03, XT-04, XT-05, XT-06, XT-07, XT-08, XT-09, XT-10, XT-11, XT-12, XT-13, XT-16, XT-17, XT-21, XT-22.
 
 ## D89
+
+[Back to index](#index)
 
 Supervisory edge + Spine-leaf + One-way transfer + Tiered store with batch
 
@@ -3338,6 +3518,8 @@ Supervisory edge + Spine-leaf + One-way transfer + Tiered store with batch
 
 ## D90
 
+[Back to index](#index)
+
 Supervisory edge + Spine-leaf + One-way transfer + Streaming platform
 
 **Changed from D89:** Cloud: Tiered store with batch to Streaming platform.
@@ -3375,3 +3557,7 @@ Supervisory edge + Spine-leaf + One-way transfer + Streaming platform
 ## Pattern combinations that never occur
 
 102 combinations are never produced, because the selection rules tie the tiers together (see the consistency checks in the decision framework). For example, a streaming cloud needs a live path and a short off-site deadline, so it never pairs with scheduled sync.
+
+---
+
+[Home](../README.md) | [Reading plan](reading-plan.md) | Previous: [Security](05-security.md) | Next: [ISA-95 levels](07-isa-95-levels.md)

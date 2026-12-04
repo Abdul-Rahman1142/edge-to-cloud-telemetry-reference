@@ -1,8 +1,8 @@
 # ISA-95 levels and how they relate to this framework
 
-![ISA-95 levels](isa-95.png)
+![ISA-95 levels](../diagrams/isa-95.png)
 
-Source drawing: [isa-95.drawio](isa-95.drawio).
+Source drawing: [isa-95.drawio](../diagrams/isa-95.drawio).
 
 ## What ISA-95 is
 
@@ -66,8 +66,8 @@ A level diagram by itself enforces nothing. Security comes from controls applied
 | Cloud | Outside the plant levels |
 
 These placements are this framework's own choices, not requirements of ISA-95. See the
-[decision framework](../docs/decision-framework.md) and the
-[worked example](../examples/spine-leaf-telemetry-example.md).
+[decision framework](01-decision-framework.md) and the
+[worked example](08-worked-example.md).
 
 ## Related standards and ideas
 
@@ -99,3 +99,7 @@ and secondary summaries, not on the full standards. Check the edition and clause
 - IEC, [PAS 63088 record](https://webstore.iec.ch/en/publication/30082)
 - Beckhoff, [NAMUR Open Architecture](https://www.beckhoff.com/en-us/industries/process-industry/namur-open-architecture-noa/)
 - FlowFuse, [from the automation pyramid to a unified namespace](https://flowfuse.com/blog/2023/08/isa-95-automation-pyramid-to-unified-namespace) (vendor blog)
+
+---
+
+[Home](../README.md) | [Reading plan](reading-plan.md) | Previous: [All combinations](06-all-combinations.md) | Next: [Worked example](08-worked-example.md)

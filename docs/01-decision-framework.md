@@ -1,6 +1,6 @@
 # Decision framework
 
-_Generated from `rules/ruleset.json` by `generate.py`. Edit the rules, not this file._
+_Generated from `rules/ruleset.json` by `tools/generate.py`. Edit the rules, not this file._
 
 A few questions about an application give one pattern for each of four tiers (edge, site network, uplink, cloud), a delivery flavor, and a list of conflicts and risks.
 
@@ -349,3 +349,8 @@ These choices were assumed. Check them against your own situation.
 | Status order | design_blocked, requirement, security, capability, residual risk, ok; scope flags are recorded separately. | Rank security first. |
 | Routing options | Listed per network pattern; the script does not select among them. | Add rules that pick one option from capability and posture. |
 | Document production | Reference documents and the dataset are generated from the rule table. | Hand-write each design. |
+
+
+---
+
+[Home](../README.md) | [Reading plan](reading-plan.md) | Next: [Edge](02-edge.md)

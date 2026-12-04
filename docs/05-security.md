@@ -1,6 +1,6 @@
 # Security
 
-_Generated from `rules/ruleset.json` by `generate.py`. Edit the rules, not this file._
+_Generated from `rules/ruleset.json` by `tools/generate.py`. Edit the rules, not this file._
 
 You choose the posture. It never selects a pattern. It adds controls to whatever the other answers selected, and some combinations raise a conflict. Levels are cumulative.
 
@@ -42,3 +42,8 @@ Basis: Cumulative on segmented. NIST SP 800-207; identity starts at the first no
 | Cloud | Per-location keys in hardware-backed key management; separated key and data administration; private access; short-lived credentials; signature and replay checks on ingest; separate signing keys for edge artifacts. |
 
 **One-way and offline sites:** One-way: signed batches replace mutual TLS across the boundary; local certificate authority, policy cache and time source; signed media inbound. Air-gapped media: signed batches with device identity replace mutual TLS; a controlled transfer station with scanning replaces the DMZ relay. Mostly offline: local policy cache, certificate authority or registration, time source. Certificate lifetime is at least renewal age plus the update interval (G_max, or the signed-media interval for one-way and air-gapped rows), and revocation follows that interval.
+
+
+---
+
+[Home](../README.md) | [Reading plan](reading-plan.md) | Previous: [Cloud](04-cloud.md) | Next: [All combinations](06-all-combinations.md)

@@ -1,6 +1,6 @@
 # Networking
 
-_Generated from `rules/ruleset.json` by `generate.py`. Edit the rules, not this file._
+_Generated from `rules/ruleset.json` by `tools/generate.py`. Edit the rules, not this file._
 
 ## Site network patterns
 
@@ -76,3 +76,8 @@ Read top to bottom. The first match wins.
 | UP-02 | connectivity = mostly_offline | `scheduled-sync` | Long gaps are normal and a second link cannot create coverage. |
 | UP-03 | latency = moderate or fast AND connectivity = reliable or intermittent | `diverse-uplink` | Normal outages of a single link can exceed an off-site deadline under 15 min. |
 | UP-99 | anything else | `single-uplink` | No off-site deadline under 15 min. Store-and-forward preserves data; a longer stated deadline is checked against outages by CF-11. |
+
+
+---
+
+[Home](../README.md) | [Reading plan](reading-plan.md) | Previous: [Edge](02-edge.md) | Next: [Cloud](04-cloud.md)

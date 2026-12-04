@@ -1,6 +1,6 @@
 # Edge
 
-_Generated from `rules/ruleset.json` by `generate.py`. Edit the rules, not this file._
+_Generated from `rules/ruleset.json` by `tools/generate.py`. Edit the rules, not this file._
 
 ## Edge patterns
 
@@ -38,3 +38,8 @@ Read top to bottom. The first match wins.
 | EDGE-02 | result_use = local_advisory | `local-advisory-edge` | An output must be produced on site during outages. |
 | EDGE-03 | data_rate = high | `reducing-edge` | Raw data does not fit the link or is uneconomic to send. |
 | EDGE-99 | anything else | `thin-edge` | Results are used off site and raw data fits, so store-and-forward is enough. |
+
+
+---
+
+[Home](../README.md) | [Reading plan](reading-plan.md) | Previous: [Decision framework](01-decision-framework.md) | Next: [Networking](03-networking.md)

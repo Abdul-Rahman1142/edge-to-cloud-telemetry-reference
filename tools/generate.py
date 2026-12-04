@@ -1,18 +1,44 @@
 """Build the reference documents and the dataset from rules/ruleset.json.
 
-Run from the repository folder:  python generate.py
+Run from the repository folder:  python tools/generate.py
 """
 import csv
 from pathlib import Path
 
 from rules import TIERS, all_answers, criteria_keys, evaluate, load_ruleset
 
-ROOT = Path(__file__).parent
-NOTE = "_Generated from `rules/ruleset.json` by `generate.py`. Edit the rules, not this file._\n"
+ROOT = Path(__file__).resolve().parent.parent
+NOTE = "_Generated from `rules/ruleset.json` by `tools/generate.py`. Edit the rules, not this file._\n"
 TIER_NAMES = {"edge": "Edge", "site_network": "Site network", "uplink": "Uplink", "cloud": "Cloud"}
 
 
+# Reading order of the documents, used for the links at the bottom of each page.
+PAGES = [
+    ("01-decision-framework.md", "Decision framework"),
+    ("02-edge.md", "Edge"),
+    ("03-networking.md", "Networking"),
+    ("04-cloud.md", "Cloud"),
+    ("05-security.md", "Security"),
+    ("06-all-combinations.md", "All combinations"),
+    ("07-isa-95-levels.md", "ISA-95 levels"),
+    ("08-worked-example.md", "Worked example"),
+]
+
+
+def navigation(name):
+    names = [file for file, _ in PAGES]
+    here = names.index(name)
+    links = ["[Home](../README.md)", "[Reading plan](reading-plan.md)"]
+    if here > 0:
+        links.append(f"Previous: [{PAGES[here - 1][1]}]({PAGES[here - 1][0]})")
+    if here < len(PAGES) - 1:
+        links.append(f"Next: [{PAGES[here + 1][1]}]({PAGES[here + 1][0]})")
+    return " | ".join(links)
+
+
 def write(path, lines):
+    name = Path(path).name
+    lines = lines + ["", "---", "", navigation(name)]
     target = ROOT / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8", newline="\n")
@@ -82,7 +108,7 @@ def decision_framework(rs):
             "These choices were assumed. Check them against your own situation.", ""]
     out += table(["Topic", "Default used", "Alternative"],
                  [[d["topic"], d["default"], d["alternative"]] for d in rs["defaults_applied"]])
-    write("docs/decision-framework.md", out)
+    write("docs/01-decision-framework.md", out)
 
 
 def pattern_page(rs, tier_name, path, title, tier_names):
@@ -106,7 +132,7 @@ def security_page(rs):
         out += [f"## `{level['key']}`", "", f"Basis: {level['basis']}", ""]
         out += table(["Tier", "Controls"], [[TIER_NAMES[t], level[t]] for t in TIERS])
         out += [f"**One-way and offline sites:** {level['one_way_and_offline_exceptions']}", ""]
-    write("docs/security.md", out)
+    write("docs/05-security.md", out)
 
 
 def build_rows(rs):
@@ -161,14 +187,14 @@ def combinations_page(rs, rows):
     for t in TIERS:
         total_possible *= len(tier_of(rs, t)["patterns"])
 
-    out = ["# All combinations", "", NOTE,
+    out = ["# All combinations", "", NOTE, navigation("06-all-combinations.md"), "",
            f"{len(rows):,} sets of answers lead to {len(ordered)} distinct designs out of {total_possible} "
            "possible pattern combinations. Designs are ordered from simplest to most demanding, so the "
            "document can be read as a course. Every single row is in `data/combinations.csv`.", "",
            "## How to study this", "",
-           "1. Read the [decision framework](decision-framework.md).",
-           "2. Read the pattern pages: [edge](patterns/edge.md), [networking](patterns/networking.md), "
-           "[cloud](patterns/cloud.md), then [security](security.md).",
+           "1. Read the [decision framework](01-decision-framework.md).",
+           "2. Read the pattern pages: [edge](02-edge.md), [networking](03-networking.md), "
+           "[cloud](04-cloud.md), then [security](05-security.md).",
            "3. Work through the designs below in order. Each says what changed from the one before.",
            "4. Test yourself: pick answers, predict the design, then check the dataset.", "",
            "## Index", ""]
@@ -180,7 +206,7 @@ def combinations_page(rs, rows):
     previous = None
     for number, key in enumerate(ordered, 1):
         members = groups[key]
-        out += [f"## D{number:02}", "", " + ".join(names[k] for k in key), ""]
+        out += [f"## D{number:02}", "", "[Back to index](#index)", "", " + ".join(names[k] for k in key), ""]
         if previous:
             changed = [f"{TIER_NAMES[t]}: {names[old]} to {names[new]}"
                        for t, old, new in zip(TIERS, previous, key) if old != new]
@@ -227,15 +253,15 @@ def combinations_page(rs, rows):
             "tie the tiers together (see the consistency checks in the decision framework). For example, "
             "a streaming cloud needs a live path and a short off-site deadline, so it never pairs with "
             "scheduled sync."]
-    write("docs/combinations.md", out)
+    write("docs/06-all-combinations.md", out)
 
 
 def main():
     rs = load_ruleset()
     decision_framework(rs)
-    pattern_page(rs, "edge", "docs/patterns/edge.md", "Edge", ["edge"])
-    pattern_page(rs, "network", "docs/patterns/networking.md", "Networking", ["site_network", "uplink"])
-    pattern_page(rs, "cloud", "docs/patterns/cloud.md", "Cloud", ["cloud"])
+    pattern_page(rs, "edge", "docs/02-edge.md", "Edge", ["edge"])
+    pattern_page(rs, "network", "docs/03-networking.md", "Networking", ["site_network", "uplink"])
+    pattern_page(rs, "cloud", "docs/04-cloud.md", "Cloud", ["cloud"])
     security_page(rs)
     rows = build_rows(rs)
     dataset(rs, rows)
